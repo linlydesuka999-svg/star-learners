@@ -97,6 +97,10 @@ code{background:#f3f3f3;padding:2px 6px;border-radius:6px;font-family:monospace}
 .scard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 5px 0 #0002;cursor:pointer;border:3px solid #fff}
 .scard .ic{font-size:34px;width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#ffd23f}
 .rob{font-size:15px}
+
+.bub{background:#fff;border:3px solid #2b2d42;border-radius:18px;padding:6px 10px;white-space:normal;width:max-content;max-width:62%;font-weight:800;color:#2b2d42;text-shadow:none;box-shadow:0 3px 0 #0002;line-height:1.25}
+.fx{font-weight:900;letter-spacing:1px;-webkit-text-stroke:2px #fff;text-shadow:0 3px 0 #0003}
+.mascot.sad{animation:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -252,7 +256,7 @@ function pickNext(k){
   if(due>=0){const it=r.splice(due,1)[0];return Object.assign({},it.q,{options:shuffle(it.q.options.slice()),isRetry:true})}
   return genQ(k);
 }
-function autoReadOn(k){return k.autoRead===undefined?(k.grade<=1):k.autoRead}
+function autoReadOn(k){return k.autoRead===undefined?true:k.autoRead}
 function toggleRead(){const k=kidById(cur);k.autoRead=!autoReadOn(k);save();openKid(cur)}
 function plainSpeech(t){
   return String(t).replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ')
@@ -959,11 +963,11 @@ function mascot(type,mood,size,total){
   const patch=type==='fox'?`<ellipse cx="60" cy="80" rx="27" ry="19" fill="${p.c2}"/>`:type==='panda'?`<ellipse cx="42" cy="62" rx="10" ry="12" fill="${p.inner}" transform="rotate(20 42 62)"/><ellipse cx="78" cy="62" rx="10" ry="12" fill="${p.inner}" transform="rotate(-20 78 62)"/>`:type==='dino'?`<ellipse cx="60" cy="82" rx="22" ry="14" fill="${p.c2}"/>`:'';
   let mouth;
   if(mood==='cheer')mouth=`<path d="M47 80 Q60 102 73 80 Z" fill="#8b1e3f" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><ellipse cx="60" cy="88" rx="6" ry="3.5" fill="#ff7a8a"/>`;
-  else if(mood==='oops')mouth=`<path d="M51 90 Q60 82 69 90" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
+  else if(mood==='oops'||mood==='sad')mouth=`<path d="M51 90 Q60 82 69 90" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
   else mouth=`<path d="M49 82 Q60 94 71 82" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
   const nose=type==='dino'?`<circle cx="55" cy="74" r="2" fill="#2b2d42"/><circle cx="65" cy="74" r="2" fill="#2b2d42"/>`:`<ellipse cx="60" cy="74" rx="5" ry="3.5" fill="${type==='bunny'?'#ff7a9c':'#2b2d42'}"/>`;
-  const brow=mood==='oops'?`<path d="M36 50 L50 54 M84 50 L70 54" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`:'';
-  const sweat=mood==='oops'?`<path d="M100 40 Q96 50 100 54 Q104 50 100 40Z" fill="#7dd3fc"/>`:'';
+  const brow=(mood==='oops'||mood==='sad')?`<path d="M36 50 L50 54 M84 50 L70 54" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`:'';
+  const sweat=mood==='oops'?`<path d="M100 40 Q96 50 100 54 Q104 50 100 40Z" fill="#7dd3fc"/>`:(mood==='sad'?`<path d="M42 72 Q38 82 42 86 Q46 82 42 72Z" fill="#7dd3fc"/>`:'');
   const scarf=total>=300?`<rect x="36" y="96" width="48" height="10" rx="5" fill="#ef476f"/><rect x="70" y="100" width="10" height="18" rx="4" fill="#ef476f"/>`:'';
   let hat='';
   if(total>=600)hat=`<polygon points="38,34 42,12 52,24 60,6 68,24 78,12 82,34" fill="#ffd23f" stroke="#c99700" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="14" r="3" fill="#ef476f"/>`;
@@ -1091,6 +1095,8 @@ function stageHTML(sc,k){
   const items=sc.st.map((it,n)=>{
     const pos=`left:${it.x}%;top:${it.y}%`;const a=it.a?` a-${it.a}`:'';const dl=`animation-delay:${(n*0.12).toFixed(2)}s`;
     if(it.p){const t=it.p==='me'?k.pet:(it.p==='fr'?friendType(k):it.p);return `<div class="it${a}" style="${pos};${dl}">${mascot(t,it.m||'happy',it.s,it.p==='me'?(k.total||0):0)}</div>`}
+    if(it.b)return `<div class="it bub${a}" style="${pos};font-size:${it.s||14}px;${dl}">${it.b}</div>`;
+    if(it.fx)return `<div class="it fx${a||' a-pop'}" style="${pos};font-size:${it.s}px;color:${it.c||'#e53935'};${dl}">${it.fx}</div>`;
     if(it.e)return `<div class="it${a}" style="${pos};font-size:${it.s}px;${dl}">${it.e}</div>`;
     if(it.num)return `<div class="it a-pop cnt" data-from="${it.num[0]}" data-to="${it.num[1]}" data-unit="${it.unit||''}" style="${pos};font-size:${it.s}px;color:${it.c||'#333'}">${it.num[0].toLocaleString()}${it.unit||''}</div>`;
     return `<div class="it wrap${a}" style="${pos};font-size:${it.s}px;color:${it.c||'#333'};${dl}">${it.txt}</div>`;
@@ -1138,6 +1144,132 @@ function storyEnd(id){
   <button class="btn grey" onclick="openKid('${cur}')">Home</button>`);
 }
 
+
+// ===== Story books (comic style) =====
+const BOOKS=[
+{id:'mistake',title:'Kiko Makes a Mistake',icon:'🎨',color:'#ef476f',theme:'Mistakes help us learn',pages:[
+ {bg:['#bfe9ff','#fff1c9'],st:[{p:'fox',x:28,y:62,s:84,m:'happy',a:'float'},{e:'🎨',x:72,y:48,s:64,a:'bounce'}],cap:'Kiko loves art. Today is art day at school.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{p:'fox',x:30,y:62,s:84,m:'cheer',a:'float'},{e:'🖼️',x:72,y:50,s:70,a:'pop'},{b:'This is my best painting!',x:68,y:16,s:14}],cap:'Kiko paints a big, bright sun. He is very proud.'},
+ {bg:['#ffe5e0','#ffc9c0'],st:[{p:'fox',x:30,y:62,s:84,m:'oops',a:'shake'},{e:'🎨',x:70,y:42,s:64,a:'shake'},{fx:'SPLASH!',x:60,y:14,s:30,c:'#e53935'}],cap:'Oh no! The paint spills on the picture. SPLASH!'},
+ {bg:['#cfd8e8','#9fb3cf'],st:[{p:'fox',x:34,y:62,s:90,m:'sad',a:'float'},{b:'I am so bad at this.',x:68,y:30,s:14}],cap:'Kiko feels sad. "I am so bad at this," he says.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'fox',x:26,y:64,s:76,m:'sad'},{p:'panda',x:62,y:62,s:84,m:'happy',a:'slide'},{b:'Everyone makes mistakes. Mistakes help us learn.',x:62,y:20,s:13}],cap:'Bao sits with Kiko. "Everyone makes mistakes," says Bao. "Mistakes help us learn."'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{p:'fox',x:30,y:62,s:84,m:'happy',a:'float'},{e:'💡',x:62,y:20,s:44,a:'bounce'},{b:'Look! It is a blue pond!',x:70,y:50,s:14}],cap:'Kiko looks again. The spill looks like a blue pond! "I have an idea," he says.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{p:'fox',x:28,y:62,s:84,m:'cheer',a:'float'},{e:'🖌️',x:55,y:40,s:50,a:'bounce'},{e:'🦆',x:72,y:56,s:48,a:'bounce'},{e:'🦆',x:84,y:66,s:36,a:'float'}],cap:'Kiko paints two ducks on the pond. It is a new, happy picture.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'fox',x:30,y:62,s:84,m:'cheer',a:'float'},{p:'panda',x:68,y:62,s:80,m:'cheer',a:'float'},{txt:'Mistakes help me grow!',x:50,y:12,s:22,c:'#6a1b9a',a:'pop'}],cap:'Kiko smiles. "I can make mistakes and learn," he says. Bao smiles too.'}
+],words:[['mistake','❌'],['learn','📖'],['proud','😊'],['idea','💡']],
+ qs:[['What did Kiko spill?',['paint','water','milk','juice'],'Kiko spilled paint on his picture.'],['What did Bao say about mistakes?',['Mistakes help us learn.','Mistakes are bad.','Never try again.','Hide the picture.'],'Bao said, "Mistakes help us learn."']],
+ say:'I can make mistakes and learn.'},
+{id:'mirror',title:'Mimi and the Mirror',icon:'🪞',color:'#a855f7',theme:'I am me, and I like me',pages:[
+ {bg:['#ffe5f0','#ffd0e0'],st:[{p:'bunny',x:32,y:62,s:90,m:'sad',a:'float'},{b:'My ears are so long.',x:70,y:26,s:14}],cap:'Mimi has very long ears. Today she does not like them.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'bunny',x:30,y:62,s:80,m:'sad'},{p:'dino',x:68,y:62,s:84,m:'happy'},{b:'I wish my ears were short.',x:42,y:14,s:13}],cap:'Mimi looks at her friends. "I wish my ears were short," she says.'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{p:'dino',x:34,y:62,s:90,m:'sad',a:'float'},{b:'I wish my arms were long!',x:70,y:30,s:14}],cap:'Rex has small arms. "I wish my arms were long," says Rex.'},
+ {bg:['#cfd8e8','#9fb3cf'],st:[{p:'bunny',x:28,y:64,s:76,m:'sad'},{p:'dino',x:68,y:64,s:76,m:'sad'},{e:'🌧️',x:50,y:18,s:40,a:'float'}],cap:'Both friends feel sad. They want to be different.'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{p:'fox',x:28,y:62,s:80,m:'happy',a:'slide'},{e:'🪞',x:70,y:50,s:84,a:'pop'},{b:'Let us say kind things.',x:58,y:12,s:14}],cap:'Kiko brings a big mirror. "Let us say kind things about ourselves," he says.'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{p:'bunny',x:30,y:62,s:90,m:'cheer',a:'float'},{b:'My long ears hear tiny sounds!',x:70,y:30,s:14},{e:'👂',x:80,y:68,s:36,a:'bounce'}],cap:'"My long ears can hear tiny sounds," says Mimi. "And they help me hop!"'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'dino',x:32,y:62,s:90,m:'cheer',a:'float'},{b:'My small arms give the best hugs!',x:70,y:30,s:14},{e:'🤗',x:80,y:68,s:36,a:'bounce'}],cap:'Rex says, "My small arms give the best hugs!"'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'bunny',x:22,y:64,s:70,m:'cheer',a:'float'},{p:'fox',x:50,y:64,s:70,m:'cheer',a:'float'},{p:'dino',x:78,y:64,s:70,m:'cheer',a:'float'},{txt:'I am me. I like me.',x:50,y:12,s:24,c:'#6a1b9a',a:'pop'}],cap:'"I am me, and I like me!" they all say. Being different is a good thing.'}
+],words:[['ears','👂'],['arms','💪'],['kind','💛'],['mirror','🪞']],
+ qs:[['What did Mimi not like?',['her long ears','her small arms','her blue shoes','her house'],'Mimi did not like her long ears.'],['What did Kiko bring?',['a big mirror','a big cake','a new toy','a red ball'],'Kiko brought a big mirror.']],
+ say:'I am me, and I like me.'},
+{id:'yet',title:'Rex and the Magic Word',icon:'🪄',color:'#3b82f6',theme:'I can learn. Not yet is okay.',pages:[
+ {bg:['#fff3d6','#ffe0a3'],st:[{p:'dino',x:30,y:62,s:84,m:'oops',a:'float'},{e:'📚',x:72,y:50,s:64,a:'pop'}],cap:'Rex has maths homework. It is hard.'},
+ {bg:['#cfd8e8','#9fb3cf'],st:[{p:'dino',x:34,y:62,s:90,m:'sad'},{b:'I cannot do it!',x:68,y:28,s:15}],cap:'"I cannot do it," says Rex. He puts his pencil down.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'dino',x:26,y:64,s:76,m:'sad'},{p:'panda',x:64,y:62,s:84,m:'happy',a:'slide'},{b:'Add one magic word: YET!',x:58,y:14,s:14}],cap:'Bao comes to help. "Say this: I cannot do it YET," says Bao.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{p:'dino',x:32,y:62,s:90,m:'happy',a:'float'},{b:'I cannot do it... yet!',x:68,y:26,s:14},{e:'✨',x:84,y:52,s:40,a:'bounce'}],cap:'Rex says it slowly. "I cannot do it ... yet." It feels different.'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{e:'🪜',x:62,y:52,s:90,a:'pop'},{p:'panda',x:26,y:62,s:80,m:'happy'},{txt:'One step at a time',x:50,y:12,s:22,c:'#1565c0',a:'pop'}],cap:'"Little steps make a big climb," says Bao. "Do one question at a time."'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{p:'dino',x:30,y:62,s:84,m:'cheer',a:'float'},{e:'✏️',x:64,y:46,s:56,a:'bounce'},{b:'One more try!',x:68,y:16,s:15}],cap:'Rex tries one question. It is wrong. He tries again. This time it is right!'},
+ {bg:['#e8f8e0','#a5e6a0'],st:[{e:'📈',x:50,y:50,s:90,a:'grow'},{p:'dino',x:22,y:66,s:64,m:'cheer',a:'float'}],cap:'Day by day, Rex gets better. Practice makes his brain stronger.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'dino',x:30,y:62,s:84,m:'cheer',a:'float'},{p:'panda',x:68,y:62,s:80,m:'cheer',a:'float'},{txt:'I can learn! Yet!',x:50,y:12,s:24,c:'#6a1b9a',a:'pop'}],cap:'Rex smiles. "I can learn anything," he says. "I just need time."'}
+],words:[['hard','🪨'],['practice','🔁'],['try','🙌'],['better','📈']],
+ qs:[['What is the magic word?',['yet','now','never','no'],'The magic word is "yet".'],['How does Rex get better?',['He practises a little each day.','He stops trying.','He hides his book.','He waits for magic.'],'Rex gets better with practice, a little each day.']],
+ say:'I cannot do it yet, but I can learn.'},
+{id:'speakup',title:'Bao Speaks Up',icon:'🗣️',color:'#22c55e',theme:'My feelings matter. I can speak up.',pages:[
+ {bg:['#bfe9ff','#fff1c9'],st:[{p:'panda',x:30,y:62,s:84,m:'happy',a:'float'},{e:'🍱',x:70,y:50,s:64,a:'bounce'}],cap:'Bao brings rice and fish to school. It is his favourite lunch.'},
+ {bg:['#ffe9d6','#ffd0b0'],st:[{p:'panda',x:30,y:62,s:80,m:'happy'},{e:'🐸',x:72,y:56,s:64,a:'shake'},{b:'Yuck! Your lunch looks funny!',x:66,y:20,s:14}],cap:'A classmate says, "Yuck! Your lunch looks funny!"'},
+ {bg:['#cfd8e8','#9fb3cf'],st:[{p:'panda',x:34,y:62,s:90,m:'sad',a:'float'},{e:'💔',x:72,y:34,s:44,a:'float'}],cap:'Bao feels sad inside. His face feels hot.'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{p:'panda',x:30,y:62,s:90,m:'happy',a:'float'},{e:'🌬️',x:72,y:40,s:50,a:'float'},{b:'My feelings matter.',x:68,y:16,s:15}],cap:'Bao takes a deep breath. "My feelings matter," he thinks.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'panda',x:30,y:62,s:90,m:'cheer',a:'float'},{e:'🐸',x:74,y:60,s:56},{b:'Stop. That is not kind.',x:62,y:18,s:15}],cap:'Bao says, in a calm, strong voice, "Stop. That is not kind."'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{p:'panda',x:28,y:62,s:80,m:'happy'},{e:'👩‍🏫',x:70,y:52,s:70,a:'pop'},{b:'Teachers help us.',x:64,y:14,s:14}],cap:'If someone does not stop, tell a grown-up you trust. Bao tells his teacher.'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{p:'panda',x:30,y:62,s:84,m:'happy',a:'float'},{p:'bunny',x:68,y:62,s:80,m:'cheer',a:'slide'},{b:'Your lunch smells great!',x:68,y:16,s:14}],cap:'Mimi sits next to Bao. "Your lunch smells great!" she says. They eat together.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'panda',x:50,y:62,s:90,m:'cheer',a:'float'},{txt:'My voice is strong. I can speak up.',x:50,y:12,s:18,c:'#6a1b9a',a:'pop'}],cap:'Bao feels proud. "My voice is strong," he says. "I can speak up."'}
+],words:[['kind','💛'],['stop','🛑'],['teacher','👩‍🏫'],['feelings','❤️']],
+ qs:[['What did Bao say to the classmate?',['Stop. That is not kind.','I do not care.','You are right.','Go away!'],'Bao said, "Stop. That is not kind."'],['Who can help if someone does not stop?',['a grown-up you trust','nobody','only the classmate','a stranger online'],'Tell a grown-up you trust.']],
+ say:'My feelings matter. I can speak up.'},
+{id:'feelings',title:'Big Feelings',icon:'🌈',color:'#f5a623',theme:'All feelings are okay. I can calm down.',pages:[
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'bunny',x:34,y:62,s:90,m:'happy',a:'float'},{e:'💭',x:72,y:34,s:56,a:'float'}],cap:'Mimi has many feelings inside. Some are happy. Some are not.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{e:'😊',x:18,y:50,s:54,a:'bounce'},{e:'😢',x:40,y:50,s:54,a:'bounce'},{e:'😠',x:62,y:50,s:54,a:'bounce'},{e:'😨',x:84,y:50,s:54,a:'bounce'},{txt:'All feelings are okay',x:50,y:14,s:22,c:'#7a5b00',a:'pop'}],cap:'Happy, sad, angry, scared. All feelings are okay.'},
+ {bg:['#ffd6d6','#ffb3b3'],st:[{p:'bunny',x:32,y:62,s:90,m:'oops',a:'shake'},{e:'🧸',x:72,y:56,s:56,a:'shake'},{b:'I am so angry!',x:68,y:20,s:15}],cap:'Today Mimi is angry. Her toy is broken. She feels hot like a volcano.'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{p:'bunny',x:26,y:64,s:76,m:'oops'},{p:'dino',x:64,y:62,s:84,m:'happy',a:'slide'},{b:'Let us breathe together.',x:62,y:16,s:14}],cap:'Rex comes. "Let us breathe together," he says. "Smell the flower. Blow the candle."'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{e:'🌸',x:30,y:48,s:70,a:'grow'},{txt:'Breathe IN',x:30,y:20,s:18,c:'#c2185b',a:'pop'},{e:'🕯️',x:70,y:48,s:70,a:'float'},{txt:'Breathe OUT',x:70,y:20,s:18,c:'#e65100',a:'pop'}],cap:'Smell the flower: breathe in slowly. Blow the candle: breathe out slowly.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{p:'bunny',x:34,y:62,s:90,m:'happy',a:'float'},{e:'😌',x:72,y:40,s:56,a:'bounce'}],cap:'Mimi breathes three times. Her body feels calm now.'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{p:'bunny',x:30,y:62,s:84,m:'happy'},{e:'👩',x:68,y:52,s:70,a:'pop'},{b:'I was angry. Can I have a hug?',x:60,y:12,s:13}],cap:'Mimi talks to her mum. "I was angry. Can I have a hug?" she says.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'bunny',x:30,y:62,s:84,m:'cheer',a:'float'},{p:'dino',x:68,y:62,s:80,m:'cheer',a:'float'},{txt:'I can calm down.',x:50,y:12,s:24,c:'#6a1b9a',a:'pop'}],cap:'Mimi feels better. "All feelings are okay," she says. "And I can calm down."'}
+],words:[['angry','😠'],['calm','😌'],['breathe','🌬️'],['hug','🤗']],
+ qs:[['How did Mimi calm down?',['She breathed slowly.','She ran away.','She shouted more.','She hid.'],'Mimi breathed slowly: smell the flower, blow the candle.'],['Who did Mimi ask for a hug?',['her mum','a stranger','the teacher','nobody'],'Mimi asked her mum for a hug.']],
+ say:'All feelings are okay. I can calm down.'}
+];
+function bookList(){
+  const k=kidById(cur);k.books=k.books||{};
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><div class="pts">⭐ ${k.points}</div></div>
+  <h2>📚 Story books</h2><div class="muted">Comic stories to read and listen to. Tap 🔊 to hear each page.</div>
+  ${BOOKS.map(b=>`<div class="scard" onclick="sfx('tap');bookRead('${b.id}',0)"><div class="ic" style="background:${b.color}">${b.icon}</div><div style="flex:1"><b>${b.title}</b><div class="muted">${b.theme}</div></div><div>${k.books[b.id]?'✅':'▶'}</div></div>`).join('')}`);
+}
+function bookRead(id,i){
+  const k=kidById(cur),b=BOOKS.find(x=>x.id===id),pg=b.pages[i];
+  render(`<div class="top"><button class="btn grey small" onclick="try{ZS.pause()}catch(e){};bookList()">✖ Close</button><div class="lvl">${b.icon} ${i+1}/${b.pages.length}</div></div>
+  <div style="border:4px solid #2b2d42;border-radius:12px;overflow:hidden;margin:8px 0;box-shadow:0 5px 0 #0003">${stageHTML(pg,k).replace('class="stage"','class="stage" data-book="1"').replace('border:4px solid #fff;','')}</div>
+  <div class="dots">${b.pages.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+  <div class="scap" style="font-size:20px">${pg.cap}</div>
+  <div class="row"><button class="btn grey" ${i===0?'disabled style="opacity:.4"':`onclick="bookRead('${id}',${i-1})"`}>◀</button><button class="btn purple" onclick="narr2('${id}',${i})">🔊</button><button class="btn green" onclick="${i===b.pages.length-1?`bookEnd('${id}')`:`bookRead('${id}',${i+1})`}">${i===b.pages.length-1?'The end ✔':'Next ▶'}</button></div>`);
+  fitItems();narr2(id,i);
+}
+function narr2(id,i){try{if(!ZS)return;ZS.pause();ZS.src='audio/book-'+id+'-'+(i+1)+'.mp3';const p=ZS.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function bookEnd(id){
+  const k=kidById(cur),b=BOOKS.find(x=>x.id===id);try{ZS.pause()}catch(e){}
+  render(`<div class="card"><div class="big">${b.icon}</div><h2 style="text-align:center">${b.title}</h2><div class="kid">New words</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0">${b.words.map(w=>`<div class="pickc" style="padding:8px 14px" onclick="speakEN('${w[0]}')"><div style="font-size:34px">${w[1]}</div>${w[0]} 🔊</div>`).join('')}</div></div>
+  <button class="btn green" onclick="bookQuiz('${id}',0)">Answer 2 questions ▶</button>
+  <button class="btn" onclick="bookRead('${id}',0)">▶ Read again</button>
+  <button class="btn grey" onclick="bookList()">📚 More books</button>`);
+}
+function speakEN(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;const v=(speechSynthesis.getVoices()||[]).find(x=>/^en[-_]US/i.test(x.lang));if(v)u.voice=v;setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){}}
+function bookQuiz(id,n,right){
+  right=right||0;const k=kidById(cur),b=BOOKS.find(x=>x.id===id);
+  if(n>=b.qs.length)return bookDone(id,right);
+  const q=b.qs[n];const opts=shuffle(q[1]);
+  render(`<div class="top"><div class="lvl">${b.icon} Question ${n+1}/${b.qs.length}</div></div><div class="card"><div class="big" style="font-size:24px">${q[0]}</div></div>
+  <div id="opts">${opts.map((o,j)=>`<button class="btn blue opt" id="o${j}" onclick="bookAns('${id}',${n},${right},${j},'${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div><div id="fb"></div>`);
+  window.__bopts=opts;
+}
+function bookAns(id,n,right,j,o){
+  const b=BOOKS.find(x=>x.id===id),q=b.qs[n];const good=o===q[1][0];
+  document.querySelectorAll('#opts .btn').forEach(x=>x.disabled=true);
+  $('o'+j).classList.add(good?'ok':'bad');sfx(good?'ok':'bad');
+  if(!good){try{[...document.querySelectorAll('#opts .btn')].forEach(x=>{if(x.textContent===q[1][0])x.classList.add('ok')})}catch(e){}}
+  $('fb').innerHTML=`<div class="card" style="background:${good?'#dcfce7':'#fff3cd'}"><b>${good?'Yes!':'Good try!'}</b> ${q[2]}</div><button class="btn" onclick="bookQuiz('${id}',${n+1},${right+(good?1:0)})">Next ▶</button>`;
+}
+function bookDone(id,right){
+  const k=kidById(cur),b=BOOKS.find(x=>x.id===id);k.books=k.books||{};
+  let msg='Great reading!';
+  if(!k.books[id]){k.books[id]=today();k.points+=15;k.total+=15;msg='+15 ⭐ for finishing your first book!';
+    if(BOOKS.every(x=>k.books[x.id])){k.badges=k.badges||[];if(!k.badges.includes('books')){k.badges.push('books');msg+=' 📚 New badge: Book lover!'}}save()}
+  sfx('win');confetti(60);
+  render(`<div class="card"><div class="big">🌟</div><h2 style="text-align:center">${right}/${b.qs.length} right</h2><div class="kid">${msg}</div></div>
+  <div class="card" style="background:#f3e8ff;text-align:center"><div class="muted">Say it out loud, proud and strong:</div><div class="big" style="font-size:24px;min-height:0;color:#6a1b9a">"${b.say}"</div><button class="btn purple small" onclick="speakEN(${JSON.stringify(b.say).replace(/"/g,'&quot;')})">🔊 Hear it</button></div>
+  ${buddy(k,'cheer','You are doing a great job. I am proud of you!',90)}
+  <button class="btn green" onclick="bookList()">📚 More books</button><button class="btn grey" onclick="openKid('${cur}')">Home</button>`);
+}
+// feelings check-in
+const FEEL=[['😄','Happy'],['🙂','Okay'],['😢','Sad'],['😠','Angry'],['😨','Worried']];
+const FEELSAY={'Happy':'I am happy too! Keep shining.','Okay':'Okay is okay. I am here with you.','Sad':'It is okay to feel sad. I am here. Tell a grown-up you trust if you want a hug.','Angry':'Anger is a big feeling. Try breathing: smell the flower, blow the candle.','Worried':'Worry is a feeling, not a fact. You are safe. You can tell a grown-up.'};
+function feelCard(k){
+  k.moods=k.moods||{};if(k.moods[today()])return '';
+  return `<div class="card" style="text-align:center"><b>How do you feel today?</b><div style="display:flex;gap:6px;justify-content:center;margin-top:8px">${FEEL.map(f=>`<button class="btn grey small" style="font-size:28px;padding:6px 10px" onclick="setFeel('${f[1]}')">${f[0]}</button>`).join('')}</div></div>`;
+}
+function setFeel(m){const k=kidById(cur);k.moods=k.moods||{};k.moods[today()]=m;save();sfx('tap');
+  try{$('app').insertAdjacentHTML('afterbegin',`<div class="card" style="background:#f3e8ff"><b>${FEELSAY[m]}</b></div>`)}catch(e){}
+  setTimeout(()=>openKid(cur),2600)}
+
 function blockLabel(b){
   if(b==='explore'){const m=MODS[exploreMod()];return `${m.icon} ${m.name}`}
   return BL[b].icon+' '+BL[b].name;
@@ -1149,13 +1281,14 @@ function openKid(id){
   const mins=Math.min(30,Math.round(k.plan.sec/60));
   const BADGEHTML=k.badges.map(b=>`<span title="${BADGES[b][1]}">${BADGES[b][0]}</span>`).join(' ');
   render(`<div class="top"><button class="btn grey small" onclick="home()">← Back</button><div class="pts">⭐ ${k.points}</div></div>
-  ${buddy(k,n===4?'cheer':'happy',n===4?'All 4 done today! You are a star!':sayPick(k)(SAY.hi),96)}<div style="margin:0 4px 6px"><span class="lvl">Level ${lvlOf(k.total||0)}</span> <span class="muted">${PETS[k.pet].name} grows as you earn ⭐</span><div class="bar" style="height:12px;margin-top:4px"><div style="width:${lvlPct(k.total||0)}%;background:#a855f7"></div></div></div>
+  ${feelCard(k)}${buddy(k,n===4?'cheer':'happy',n===4?'All 4 done today! You are a star!':sayPick(k)(SAY.hi),96)}<div style="margin:0 4px 6px"><span class="lvl">Level ${lvlOf(k.total||0)}</span> <span class="muted">${PETS[k.pet].name} grows as you earn ⭐</span><div class="bar" style="height:12px;margin-top:4px"><div style="width:${lvlPct(k.total||0)}%;background:#a855f7"></div></div></div>
   <div class="card"><b>Today's 30 minutes</b> <span class="muted">· ${n}/4 done · ⏱ ${mins} min · 🔥 ${k.streak}-day streak · ➕ Maths Stage ${k.level}/6</span>
   <div class="bar" style="margin:8px 0"><div style="width:${n/4*100}%"></div></div>
   <div class="muted">Points today: ${k.today.pts}/${S.dailyCap}. Finish all 4 for a +30 ⭐ bonus!</div>
   <div style="margin-top:8px;font-size:24px">${BADGEHTML||'<span class="muted">Win badges by practising!</span>'}</div></div>
   ${ORDER.map(b=>`<div class="blk b-${b} ${k.plan.blocks[b]?'done':''}" onclick="${b==='explore'?`introExplore('${exploreMod()}',true)`:`startBlock('${b}',true)`}">
    <div class="ic">${k.plan.blocks[b]?'✅':BL[b].icon}</div><div class="tt"><b>${blockLabel(b)}</b><div class="muted">${b==='zh'?'Lesson '+(zhLessonOf(k)+1)+': '+ZHL[zhLessonOf(k)].title+' · ':''}${BL[b].n} questions · about ${BL[b].min} min</div></div><div>▶</div></div>`).join('')}
+  <button class="btn" style="background:#0ea5e9;box-shadow:0 6px 0 #0a6e9c" onclick="bookList()">📚 Story books</button>
   <button class="btn" style="background:#ec4899;box-shadow:0 6px 0 #a02768" onclick="storyList()">🎬 Money cartoons</button>
   <button class="btn purple" onclick="practiceMenu()">🎯 Extra practice</button>
   <button class="btn blue" onclick="shop()">🎁 Rewards shop</button>
@@ -1245,6 +1378,7 @@ function answer(idx){
   }
 }
 const BADGES={
+ books:['📚','Book lover: read every story book'],
  stories:['🎬','Watched all money cartoons'],
  first:['🎯','First round done'],perfect:['🏆','Perfect score'],s3:['🔥','3-day streak'],s7:['🌈','7-day streak'],
  p500:['💎','500 points earned'],p2000:['👑','2,000 points earned'],allday:['🌟','All 4 done in a day'],
@@ -1357,6 +1491,7 @@ function weekRows(k){
 }
 function parent(){
   S.kids.forEach(ensure);
+  try{setTimeout(()=>{try{const rows=S.kids.map(k=>{const m=k.moods||{};const days=[];for(let i=6;i>=0;i--){const d=fmtD(new Date(Date.now()-i*864e5));const f=FEEL.find(x=>x[1]===m[d]);days.push(f?f[0]:'·')}return '<div>'+k.name+': '+days.join(' ')+'</div>'}).join('');$('app').insertAdjacentHTML('beforeend','<div class="card"><b>Feelings this week</b><div class="muted">Last 7 days (oldest to newest). Only parents see this.</div><div style="font-size:22px">'+rows+'</div></div>')}catch(e){}},0)}catch(e){}
   try{if(!S.lastBackup||(Date.now()-new Date(S.lastBackup).getTime())>7*864e5){setTimeout(()=>{try{$('app').insertAdjacentHTML('afterbegin','<div class="card" style="background:#ffe4e4"><b>💾 Please back up</b><div class="muted">Tap Backup below and save the text. Then progress is safe if the phone is cleared.</div></div>')}catch(e){}},0)}}catch(e){}
   const pend=S.requests.filter(r=>!r.done);
   const lab={math:'Maths',english:'English',zh:'Chinese',money:'Money',code:'Coding',ai:'AI'};
