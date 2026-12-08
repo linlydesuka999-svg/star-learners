@@ -1492,6 +1492,7 @@ function weekRows(k){
 function parent(){
   S.kids.forEach(ensure);
   try{setTimeout(()=>{try{const rows=S.kids.map(k=>{const m=k.moods||{};const days=[];for(let i=6;i>=0;i--){const d=fmtD(new Date(Date.now()-i*864e5));const f=FEEL.find(x=>x[1]===m[d]);days.push(f?f[0]:'·')}return '<div>'+k.name+': '+days.join(' ')+'</div>'}).join('');$('app').insertAdjacentHTML('beforeend','<div class="card"><b>Feelings this week</b><div class="muted">Last 7 days (oldest to newest). Only parents see this.</div><div style="font-size:22px">'+rows+'</div></div>')}catch(e){}},0)}catch(e){}
+  try{setTimeout(()=>{try{$('app').insertAdjacentHTML('beforeend','<div class="card"><b>Reset score</b><div class="muted">Asks before it changes anything.</div>'+S.kids.map(k=>'<button class="btn grey small" onclick="resetKid(\''+k.id+'\')">♻️ Reset '+k.name+'</button>').join(' ')+'</div>')}catch(e){}},0)}catch(e){}
   try{if(!S.lastBackup||(Date.now()-new Date(S.lastBackup).getTime())>7*864e5){setTimeout(()=>{try{$('app').insertAdjacentHTML('afterbegin','<div class="card" style="background:#ffe4e4"><b>💾 Please back up</b><div class="muted">Tap Backup below and save the text. Then progress is safe if the phone is cleared.</div></div>')}catch(e){}},0)}}catch(e){}
   const pend=S.requests.filter(r=>!r.done);
   const lab={math:'Maths',english:'English',zh:'Chinese',money:'Money',code:'Coding',ai:'AI'};
@@ -1516,6 +1517,17 @@ function parent(){
   <div class="card"><h3>Recent activity</h3><table>${S.log.slice(0,15).map(l=>`<tr><td>${l.t.slice(5,10)}</td><td>${l.kid}</td><td>${l.text}</td><td>+${l.pts}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table></div>
   <button class="btn grey" onclick="backup()">Export backup</button>
   <button class="btn grey" onclick="restore()">Restore backup</button>`);
+}
+
+function resetKid(id){
+  const k=kidById(id);
+  if(confirm('Reset the score for '+k.name+'?\n\nOK = points, streak and today only. Levels, badges and books stay.\nCancel = more options.')){
+    k.points=0;k.total=0;k.streak=0;k.lastDay='';k.today={day:'',pts:0};save();alert(k.name+': score reset to 0.');return parent();
+  }
+  if(confirm('Reset EVERYTHING for '+k.name+'?\n\nThis clears points, levels, badges, books and progress. It cannot be undone.')){
+    const f={id:k.id,name:k.name,grade:k.grade,level:1,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}};
+    S.kids[S.kids.indexOf(k)]=f;ensure(f);save();alert(k.name+': everything reset.');return parent();
+  }
 }
 function reqDone(id){const r=S.requests.find(x=>x.id===id);r.done=true;save();parent()}
 function reqRefund(id){const r=S.requests.find(x=>x.id===id);r.done=true;kidById(r.kid).points+=r.cost;save();parent()}
