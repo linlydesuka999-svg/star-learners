@@ -256,7 +256,7 @@ function pickNext(k){
   if(due>=0){const it=r.splice(due,1)[0];return Object.assign({},it.q,{options:shuffle(it.q.options.slice()),isRetry:true})}
   return genQ(k);
 }
-function autoReadOn(k){return k.autoRead===undefined?true:k.autoRead}
+function autoReadOn(k){return k.autoRead===undefined?(k.grade<=1):k.autoRead}
 function toggleRead(){const k=kidById(cur);k.autoRead=!autoReadOn(k);save();openKid(cur)}
 function plainSpeech(t){
   return String(t).replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ')
