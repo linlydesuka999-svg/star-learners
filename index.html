@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Star Learners">
 <title>Star Learners</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#8fd3ff">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.blk,.pickc,.scard{touch-action:manipulation}
 body{margin:0;font-family:ui-rounded,"Marker Felt","Chalkboard SE","Baloo 2","Comic Sans MS",system-ui,-apple-system,"Noto Sans SC",sans-serif;color:#2b2d42;min-height:100vh;
  background:linear-gradient(180deg,#8fd3ff 0%,#c9f0ff 38%,#fff6d6 70%,#ffe3b8 100%) fixed;overflow-x:hidden}
 body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;background:radial-gradient(60px 40px at 15% 100%,#7bd88f 98%,transparent 100%),radial-gradient(90px 55px at 50% 100%,#5ec576 98%,transparent 100%),radial-gradient(70px 42px at 85% 100%,#7bd88f 98%,transparent 100%);z-index:-1}
@@ -175,6 +179,7 @@ function unlockAudio(){
   if(UNLOCKED)return;UNLOCKED=true;
   try{if(ZA){ZA.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';const p=ZA.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
 try{['touchstart','pointerdown','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}))}catch(e){}
 
@@ -238,6 +243,31 @@ function zhIntro(planned){
   ${cards}<div class="tip" style="margin:10px 0">${L.tip}</div>
   <button class="btn green" onclick="startBlock0('zh',${planned})">Start the quiz ▶</button>`);
 }
+
+
+// ===== v6: retry missed questions, read aloud, install tip =====
+function pickNext(k){
+  const r=quiz.retry||[];
+  const due=r.findIndex(x=>quiz.i-x.at>=2||quiz.i>=quiz.n-1);
+  if(due>=0){const it=r.splice(due,1)[0];return Object.assign({},it.q,{options:shuffle(it.q.options.slice()),isRetry:true})}
+  return genQ(k);
+}
+function autoReadOn(k){return k.autoRead===undefined?(k.grade<=1):k.autoRead}
+function toggleRead(){const k=kidById(cur);k.autoRead=!autoReadOn(k);save();openKid(cur)}
+function plainSpeech(t){
+  return String(t).replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ')
+   .replace(/➡️|➡/g,' right ').replace(/⬅️|⬅/g,' left ').replace(/⬆️|⬆/g,' up ').replace(/⬇️|⬇/g,' down ')
+   .replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/[−–]/g,' minus ').replace(/\+/g,' plus ').replace(/=/g,' equals ')
+   .replace(/(\d+)\s*\/\s*(\d+)/g,'$1 over $2').replace(/%/g,' percent').replace(/___/g,' blank ').replace(/&nbsp;/g,' ').replace(/&gt;/g,' greater than ').replace(/&lt;/g,' less than ')
+   .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function readQ(){try{
+  if(!window.speechSynthesis||!quiz||!quiz.q)return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(plainSpeech(quiz.q.text));u.lang='en-US';u.rate=0.9;
+  const v=(speechSynthesis.getVoices()||[]).find(x=>/^en[-_]US/i.test(x.lang))||(speechSynthesis.getVoices()||[]).find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+  setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){}}
+function isStandalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
+function installTip(){return (isStandalone()||S.hideTip)?'':`<div class="card" style="background:#fff7d6"><b>📲 Keep your stars safe!</b><div class="muted" style="margin:4px 0 8px">Open this page in Safari, tap Share, then "Add to Home Screen". Then your points are not lost.</div><button class="btn grey small" onclick="S.hideTip=true;save();home()">Got it</button></div>`}
 
 // ================= Maths (Singapore-style topics) =================
 const TOPICS={
@@ -713,6 +743,7 @@ function doneCount(k){return ORDER.filter(b=>k.plan.blocks[b]).length}
 
 // ================= UI =================
 let cur=null,quiz=null;
+let GUARD=true;
 const PTS=10;
 function render(h){$('app').innerHTML=h;window.scrollTo(0,0);ensureUI()}
 
@@ -805,7 +836,7 @@ function setPet(id,t){const k=kidById(id);k.pet=t;save();sfx('win');confetti(30)
 
 function home(){
   cur=null;quiz=null;
-  render(`<h1>⭐ Star Learners ⭐</h1><div class="card kid">Who is learning today?</div>
+  render(`<h1>⭐ Star Learners ⭐</h1>${installTip()}<div class="card kid">Who is learning today?</div>
   <div class="pick">${S.kids.map(k=>`<div class="pickc" onclick="sfx('tap');openKid('${k.id}')">${k.pet?mascot(k.pet,'happy',104,k.total||0):'<div style="font-size:70px;height:112px;line-height:112px">🐾</div>'}<div>${k.name}</div><div class="pts" style="display:inline-block;margin-top:6px">⭐ ${k.points}</div></div>`).join('')}</div>
   <button class="btn grey" onclick="parentLogin()">🔒 Parent area</button>`);
 }
@@ -937,7 +968,7 @@ function openKid(id){
   <button class="btn" style="background:#ec4899;box-shadow:0 6px 0 #a02768" onclick="storyList()">🎬 Money cartoons</button>
   <button class="btn purple" onclick="practiceMenu()">🎯 Extra practice</button>
   <button class="btn blue" onclick="shop()">🎁 Rewards shop</button>
-  <button class="btn grey small" onclick="pickBuddy('${k.id}')">🐾 Change buddy</button>`);
+  <button class="btn grey small" onclick="pickBuddy('${k.id}')">🐾 Change buddy</button> <button class="btn grey small" onclick="toggleRead()">🔈 Read to me: ${autoReadOn(k)?'ON':'OFF'}</button>`);
 }
 function practiceMenu(){
   const k=kidById(cur);
@@ -982,19 +1013,24 @@ function weakTopic(k){
 function nextQ(){
   const k=kidById(cur);
   if(quiz.i>=quiz.n)return finishBlock();
-  quiz.q=genQ(k);quiz.locked=false;
-  const q=quiz.q;
+  quiz.q=pickNext(k);quiz.locked=false;
+  const q=quiz.q;quiz.qt=Date.now();
   const small=q.kind!=='zh'&&q.text.length>40;
   render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">✖ Stop</button><div class="muted">${quiz.i+1}/${quiz.n}</div><div class="pts">+${quiz.earned}</div></div>
   <div class="bar"><div style="width:${quiz.i/quiz.n*100}%"></div></div>
-  ${buddy(k,"happy",sayPick(k)(SAY.q),64)}
-  <div class="card"><div class="big" style="${small?'font-size:20px;text-align:left;margin:6px 0':''}">${q.text}</div>${q.speak?`<button class="btn grey small" onclick="speak(quiz.q.speak)">🔊 Hear it</button>`:''}</div>
+  ${buddy(k,"happy",q.isRetry?"Let's try this one again. You can do it!":sayPick(k)(SAY.q),64)}
+  <div class="card"><div class="big" style="${small?'font-size:20px;text-align:left;margin:6px 0':''}">${q.text}</div>${q.speak?`<button class="btn grey small" onclick="speak(quiz.q.speak)">🔊 Hear it</button>`:''}${q.kind!=='zh'?`<button class="btn grey small" onclick="readQ()">🔊 Read to me</button>`:''}</div>
   <div id="opts">${q.options.map((o,idx)=>`<button class="btn blue opt ${q.cls}" id="o${idx}" onclick="answer(${idx})">${o}</button>`).join('')}</div><div id="fb"></div>`);
   if(q.autoSpeak)setTimeout(()=>speak(q.speak),300);
+  else if(q.kind!=='zh'&&autoReadOn(k))setTimeout(readQ,350);
 }
 function answer(idx){
-  if(quiz.locked)return;quiz.locked=true;
+  if(quiz.locked)return;
   const k=kidById(cur),q=quiz.q,chosen=q.options[idx];
+  if(GUARD){const need=Math.min(3500,1200+String(q.text).replace(/<[^>]+>/g,'').length*30);
+    if(Date.now()-quiz.qt<need){quiz.qt=Date.now()-need+1200;k.fast=(k.fast||0)+1;save();
+      try{$('fb').innerHTML='<div class="card" style="background:#e0f2fe"><b>🐢 Slow down!</b> Read the question first, then tap your answer.</div>'}catch(e){}return}}
+  quiz.locked=true;
   const good=chosen===q.answer;
   const tp=q.topic;
   k.topics[tp]=k.topics[tp]||{ok:0,all:0};k.topics[tp].all++;
@@ -1012,6 +1048,7 @@ function answer(idx){
     $('o'+idx).classList.add('bad');sfx('bad');
     q.options.forEach((o,i)=>{if(o===q.answer)$('o'+i).classList.add('ok')});
     quiz.missed.push(q);
+    if(!q.isRetry){quiz.retry=quiz.retry||[];quiz.retry.push({q,at:quiz.i})}
     $('fb').innerHTML=`<div class="card" style="background:#fff3cd"><div style="display:flex;align-items:center;gap:8px">${mascot(k.pet,'oops',56,k.total||0)}<b>${sayPick(k)(SAY.bad)}</b></div><div style="margin:6px 0">${q.expl||''}</div><button class="btn" onclick="quiz.i++;nextQ()">Got it → Next</button></div>`;
     save();
   }
@@ -1129,6 +1166,7 @@ function weekRows(k){
 }
 function parent(){
   S.kids.forEach(ensure);
+  try{if(!S.lastBackup||(Date.now()-new Date(S.lastBackup).getTime())>7*864e5){setTimeout(()=>{try{$('app').insertAdjacentHTML('afterbegin','<div class="card" style="background:#ffe4e4"><b>💾 Please back up</b><div class="muted">Tap Backup below and save the text. Then progress is safe if the phone is cleared.</div></div>')}catch(e){}},0)}}catch(e){}
   const pend=S.requests.filter(r=>!r.done);
   const lab={math:'Maths',english:'English',zh:'Chinese',money:'Money',code:'Coding',ai:'AI'};
   render(`<div class="top"><button class="btn grey small" onclick="home()">← Exit</button><h2>Parent area</h2></div>
@@ -1176,10 +1214,16 @@ function editRewards(){
   S.rewards=out;save();parent();
 }
 function setPin(){const p=prompt('New PIN (4+ digits)');if(p&&p.length>=4){S.pin=p;save();alert('PIN changed')}}
-function backup(){prompt('Copy this text and keep it safe:',JSON.stringify(S))}
+function backup(){
+  S.lastBackup=today();save();const t=JSON.stringify(S);
+  try{navigator.clipboard.writeText(t).then(()=>alert('Backup copied. Paste it into Notes or send it to yourself on WhatsApp.'),()=>prompt('Copy this text and keep it safe:',t))}catch(e){prompt('Copy this text and keep it safe:',t)}
+}
 function restore(){const t=prompt('Paste backup text');if(!t)return;try{S=JSON.parse(t);save();parent()}catch(e){alert('Not valid')}}
 
 home();
+
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 </script>
 </body>
 </html>
