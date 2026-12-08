@@ -73,6 +73,26 @@ code{background:#f3f3f3;padding:2px 6px;border-radius:6px;font-family:monospace}
 .conf{position:fixed;top:0;width:12px;height:16px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards;border-radius:3px}
 .starbig{display:inline-block;font-size:64px;animation:starpop .6s both}
 .sound{position:fixed;right:12px;bottom:12px;z-index:50;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#8b5cf6;color:#fff;font-size:22px;box-shadow:0 4px 0 #5b34b8}
+
+.stage{position:relative;height:230px;border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:0 5px 0 #0002;margin:8px 0}
+.stage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(80,170,90,.35)}
+.it{position:absolute;transform:translate(-50%,-50%);line-height:1;text-align:center;white-space:nowrap;font-weight:900;text-shadow:0 2px 0 #fff9}
+.it.wrap{white-space:normal;width:max-content;max-width:80%;text-align:center}
+.a-pop{animation:popin .6s both}.a-bounce{animation:bounceit 1.1s ease-in-out infinite}.a-float{animation:floaty 2.6s ease-in-out infinite}
+.a-shake{animation:shakeit .7s ease-in-out infinite}.a-slide{animation:slidein .8s both}.a-grow{animation:growit 1.8s both;transform-origin:50% 100%}
+.a-fall{animation:coinfall 1.6s ease-in infinite}.a-fall2{animation:coinfall 1.6s ease-in .8s infinite}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes bounceit{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-62%)}}
+@keyframes floaty{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-56%)}}
+@keyframes shakeit{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(-50%,-50%) rotate(-8deg)}75%{transform:translate(-50%,-50%) rotate(8deg)}}
+@keyframes slidein{from{transform:translate(-300%,-50%)}to{transform:translate(-50%,-50%)}}
+@keyframes growit{from{transform:translate(-50%,-50%) scale(.1)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes coinfall{0%{transform:translate(-50%,-100%);opacity:1}100%{transform:translate(-50%,160px);opacity:.2}}
+.scap{background:#fff;border-radius:22px;padding:14px 16px;font-size:19px;line-height:1.45;font-weight:700;box-shadow:0 4px 0 #0001;margin:8px 0;min-height:96px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #0002}.dots i.on{background:#8b5cf6}
+.scard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 5px 0 #0002;cursor:pointer;border:3px solid #fff}
+.scard .ic{font-size:34px;width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#ffd23f}
+.rob{font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -603,18 +623,75 @@ ai:[
  'AI can make <b>fake images and videos</b> (deepfakes). Ask who made it and where it came from before you believe it.'
 ]};
 const MODS={money:{name:'Money & trade',icon:'💰',bank:MONEY},code:{name:'Coding',icon:'💻',bank:CODE},ai:{name:'AI explorer',icon:'🤖',bank:AI}};
+
+// ===== Levels per subject (separate from maths) =====
+const XORD={money:['A','B'],code:['S','A','B'],ai:['A','B'],english:['A','B']};
+function lvOf(k,key){const p=(k.prog||{})[key];return XORD[key][p?Math.min(p.lv,XORD[key].length-1):0]}
+function bump(k,key,ratio,label){
+  k.prog=k.prog||{};const p=k.prog[key]=k.prog[key]||{lv:0,run:[]};
+  p.run.push(ratio);p.run=p.run.slice(-2);let msg=null;
+  if(p.run.length===2&&p.run.every(x=>x>=0.8)&&p.lv<XORD[key].length-1){p.lv++;p.run=[];msg='⬆️ '+label+': next level unlocked!'}
+  else if(p.run.length===2&&p.run.every(x=>x<=0.4)&&p.lv>0){p.lv--;p.run=[];msg='💪 '+label+": let's practise the easier level for a bit."}
+  save();return msg;
+}
+// ===== Coding starter: robot on a grid =====
+const DIRS={R:[1,0,'➡️'],L:[-1,0,'⬅️'],U:[0,-1,'⬆️'],D:[0,1,'⬇️']};
+const OPP={R:'L',L:'R',U:'D',D:'U'};
+const cellName=(x,y)=>String.fromCharCode(65+x)+(y+1);
+function walk(s,moves){let x=s[0],y=s[1];moves.forEach(m=>{x+=DIRS[m][0];y+=DIRS[m][1]});return [x,y]}
+const inGrid=(x,y)=>x>=0&&x<4&&y>=0&&y<4;
+function gridSVG(start,target){
+  let s='<svg viewBox="0 0 230 230" width="230" style="display:block;margin:6px auto;max-width:100%">';
+  for(let i=0;i<4;i++){s+=`<text x="${40+i*46+23}" y="16" text-anchor="middle" font-size="14" font-weight="800" fill="#6b7288">${String.fromCharCode(65+i)}</text><text x="14" y="${30+i*46+28}" text-anchor="middle" font-size="14" font-weight="800" fill="#6b7288">${i+1}</text>`}
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++)s+=`<rect x="${40+x*46}" y="${26+y*46}" width="44" height="44" rx="8" fill="${(x+y)%2?'#e8f4ff':'#fff'}" stroke="#9ec9ee" stroke-width="2"/>`;
+  if(target)s+=`<text x="${40+target[0]*46+22}" y="${26+target[1]*46+32}" text-anchor="middle" font-size="26">⭐</text>`;
+  s+=`<text x="${40+start[0]*46+22}" y="${26+start[1]*46+32}" text-anchor="middle" font-size="26">🤖</text></svg>`;
+  return s;
+}
+function randWalk(n){
+  let x=rnd(0,3),y=rnd(0,3);const start=[x,y],moves=[];
+  while(moves.length<n){const ds=shuffle(['R','L','U','D']).filter(d=>inGrid(x+DIRS[d][0],y+DIRS[d][1])&&(!moves.length||d!==OPP[moves[moves.length-1]]));const d=ds[0];moves.push(d);x+=DIRS[d][0];y+=DIRS[d][1]}
+  return {start,moves,end:[x,y]};
+}
+const arrows=m=>m.map(d=>DIRS[d][2]).join(' ');
+function cellOpts(ans){const set=new Set([ans]);while(set.size<4)set.add(cellName(rnd(0,3),rnd(0,3)));return shuffle([...set])}
+function codeStarterQ(){
+  const t=pick(['end','end','reach','loop','bug','concept']);
+  const mk=(text,answer,options,expl)=>({kind:'code',topic:'code',text,answer,options,expl,cls:''});
+  if(t==='end'){const w=randWalk(rnd(2,4));const ans=cellName(...w.end);
+    return mk(`<div class="muted">The robot 🤖 follows the steps in order.</div>${gridSVG(w.start,null)}<div class="big" style="font-size:30px;min-height:0">${arrows(w.moves)}</div><div class="muted">Where does it stop?</div>`,ans,cellOpts(ans),`Start at ${cellName(...w.start)}. Do the steps one by one. The robot stops at ${ans}.`)}
+  if(t==='reach'){let w;do{w=randWalk(rnd(2,4))}while(w.end[0]===w.start[0]&&w.end[1]===w.start[1]);
+    const ans=arrows(w.moves);const wr=new Set();let guard=0;
+    while(wr.size<3&&guard++<60){const m=w.moves.slice();const op=rnd(0,2);
+      if(op===0){const i=rnd(0,m.length-1);m[i]=OPP[m[i]]}else if(op===1){m.pop();if(!m.length)continue}else{m.push(pick(['R','L','U','D']))}
+      const e=walk(w.start,m);if(e[0]===w.end[0]&&e[1]===w.end[1])continue;const s=arrows(m);if(s!==ans)wr.add(s)}
+    guard=0;while(wr.size<3&&guard++<200){const m=Array.from({length:rnd(2,4)},()=>pick(['R','L','U','D']));const e=walk(w.start,m);if(!(e[0]===w.end[0]&&e[1]===w.end[1])){const s=arrows(m);if(s!==ans)wr.add(s)}}
+    return mk(`<div class="muted">Which steps take the robot 🤖 to the star ⭐?</div>${gridSVG(w.start,w.end)}`,ans,shuffle([ans,...wr]),`Count the squares from 🤖 to ⭐. The steps ${ans} take it there.`)}
+  if(t==='loop'){let s,m,n;do{m=pick([['R'],['D'],['L'],['U'],['R','D'],['D','R'],['L','U'],['U','L']]);n=rnd(2,3);s=[rnd(0,3),rnd(0,3)]}while(!inGrid(...walk(s,Array.from({length:n},()=>m).flat())));
+    const all=Array.from({length:n},()=>m).flat();const ans=cellName(...walk(s,all));
+    return mk(`<div class="muted">Repeat means do the steps again and again.</div>${gridSVG(s,null)}<div class="big" style="font-size:26px;min-height:0">Repeat ${n} times:<br>${arrows(m)}</div><div class="muted">Where does 🤖 stop?</div>`,ans,cellOpts(ans),`${n} times ${arrows(m)} is ${arrows(all)}. The robot stops at ${ans}.`)}
+  if(t==='bug'){let w,i,bugM,bm;
+    for(let g=0;g<80;g++){w=randWalk(4);i=rnd(0,3);bm=w.moves.slice();bm[i]=OPP[bm[i]];if(bm.filter(x=>x===bm[i]).length===1)break}
+    const e=walk(w.start,bm);
+    const lines=bm.map((d,j)=>`<span style="margin:0 6px;display:inline-block">${j+1}${DIRS[d][2]}</span>`).join('');
+    return mk(`<div class="muted">🤖 should reach the star ⭐ but it goes the wrong way. Which step is the <b>bug</b>?</div>${gridSVG(w.start,w.end)}<div class="big" style="font-size:26px;min-height:0">${lines}</div>`,'Step '+(i+1),['Step 1','Step 2','Step 3','Step 4'],`Step ${i+1} should be ${DIRS[w.moves[i]][2]}, not ${DIRS[bm[i]][2]}. Fixing the bug sends 🤖 to ⭐.`)}
+  const c=[0,1,3,5,10].map(j=>CODE.A[j]);const it=pick(c);
+  return {kind:'code',topic:'code',text:it.q,answer:it.o[0],options:shuffle(it.o),expl:it.e,cls:''};
+}
+
 function exploreMod(){
   const d=new Date().getDay();
   if(d===0){const wk=Math.floor(Date.now()/6048e5);return ['money','code','ai'][wk%3]}
   return [null,'money','code','ai','money','code','ai'][d];
 }
 function bankQ(mod,k){
-  const list=MODS[mod].bank[tierOf(k)];
+  if(mod==='code'&&lvOf(k,'code')==='S')return codeStarterQ();
+  const list=MODS[mod].bank[lvOf(k,mod)];
   const it=pick(list);
   return {kind:mod,topic:mod,text:it.q,answer:it.o[0],options:shuffle(it.o),expl:it.e,cls:''};
 }
 function engQ(k){
-  const it=pick(ENG[tierOf(k)]);
+  const it=pick(ENG[lvOf(k,'english')]);
   return {kind:'english',topic:'english',text:it.q,answer:it.o[0],options:shuffle(it.o),expl:it.e,cls:''};
 }
 
@@ -732,6 +809,113 @@ function home(){
   <div class="pick">${S.kids.map(k=>`<div class="pickc" onclick="sfx('tap');openKid('${k.id}')">${k.pet?mascot(k.pet,'happy',104,k.total||0):'<div style="font-size:70px;height:112px;line-height:112px">🐾</div>'}<div>${k.name}</div><div class="pts" style="display:inline-block;margin-top:6px">⭐ ${k.points}</div></div>`).join('')}</div>
   <button class="btn grey" onclick="parentLogin()">🔒 Parent area</button>`);
 }
+
+// ===== Money cartoons =====
+const STORIES=[
+{id:'needwant',title:'Needs and Wants',icon:'🛒',scenes:[
+ {bg:['#bfe9ff','#ffe9b0'],st:[{e:'🏪',x:78,y:46,s:70,a:'pop'},{p:'me',x:24,y:60,s:84,m:'happy',a:'slide'},{p:'fr',x:50,y:66,s:70,m:'happy',a:'slide'},{txt:'💵 10,000 kip',x:50,y:12,s:22,c:'#1b7a3a',a:'pop'}],cap:'Today you have ten thousand kip to spend. Let us go shopping with your friend!'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{e:'🤖',x:70,y:44,s:76,a:'bounce'},{p:'fr',x:28,y:62,s:84,m:'cheer',a:'float'},{txt:'I want it!',x:28,y:12,s:22,c:'#c2185b',a:'pop'}],cap:'Your friend sees a shiny toy robot. I want it! he says. Something nice to have is called a want.'},
+ {bg:['#cfd8e8','#9fb3cf'],st:[{e:'🌧️',x:75,y:20,s:50,a:'float'},{e:'👟',x:70,y:62,s:70,a:'shake'},{p:'me',x:28,y:62,s:84,m:'oops',a:'float'},{txt:'Hole in my shoe!',x:30,y:12,s:20,c:'#37474f',a:'pop'}],cap:'But your shoes have a hole, and the rain gets in. New shoes keep your feet safe. Something we must have is called a need.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{e:'🍚',x:18,y:35,s:52,a:'pop'},{e:'💧',x:40,y:35,s:52,a:'pop'},{e:'👕',x:62,y:35,s:52,a:'pop'},{e:'📚',x:84,y:35,s:52,a:'pop'},{txt:'NEEDS FIRST',x:50,y:78,s:26,c:'#1b7a3a',a:'pop'}],cap:'Needs come first. Food, water, clothes and school things. Pay for these before anything else.'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{e:'🐷',x:50,y:58,s:90,a:'bounce'},{e:'🪙',x:42,y:10,s:30,a:'fall'},{e:'🪙',x:58,y:10,s:30,a:'fall2'},{p:'fr',x:18,y:66,s:70,m:'happy',a:'float'}],cap:'After the needs are paid, we can save up for a want. Your friend puts a little money in his piggy bank each week.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'me',x:30,y:60,s:84,m:'cheer',a:'float'},{p:'fr',x:68,y:60,s:84,m:'cheer',a:'float'},{txt:'Needs first, wants later!',x:50,y:12,s:22,c:'#6a1b9a',a:'pop'}],cap:'Well done! Needs first, wants later. That is how smart spenders think.'}
+]},
+{id:'jars',title:'Save, Spend, Share',icon:'🫙',scenes:[
+ {bg:['#bfe9ff','#fff1c9'],st:[{p:'fr',x:30,y:62,s:90,m:'cheer',a:'float'},{txt:'10,000 kip',x:68,y:30,s:30,c:'#1b7a3a',a:'bounce'},{e:'💵',x:68,y:60,s:56,a:'float'}],cap:'Your friend Mimi helped at the shop today, and she got ten thousand kip!'},
+ {bg:['#f3ecff','#e3d6ff'],st:[{e:'🫙',x:20,y:56,s:70,a:'pop'},{e:'🫙',x:50,y:56,s:70,a:'pop'},{e:'🫙',x:80,y:56,s:70,a:'pop'},{txt:'SAVE',x:20,y:14,s:20,c:'#2e7d32',a:'pop'},{txt:'SPEND',x:50,y:14,s:20,c:'#1565c0',a:'pop'},{txt:'SHARE',x:80,y:14,s:20,c:'#c2185b',a:'pop'}],cap:'Mimi has three jars. One for saving, one for spending, and one for sharing.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{e:'🫙',x:50,y:60,s:90,a:'pop'},{num:[0,4000],x:50,y:20,s:30,c:'#2e7d32'},{e:'🪙',x:50,y:5,s:26,a:'fall'}],cap:'Four thousand kip goes in the SAVE jar. This is for something big, later.'},
+ {bg:['#dff0ff','#bcdcff'],st:[{e:'🫙',x:50,y:60,s:90,a:'pop'},{num:[0,4000],x:50,y:20,s:30,c:'#1565c0'},{e:'🍚',x:80,y:50,s:50,a:'bounce'}],cap:'Four thousand kip goes in the SPEND jar. This is for things she needs now, like lunch.'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{e:'🫙',x:35,y:60,s:90,a:'pop'},{num:[0,2000],x:35,y:20,s:30,c:'#c2185b'},{e:'🎁',x:72,y:55,s:60,a:'bounce'},{e:'❤️',x:80,y:20,s:30,a:'float'}],cap:'Two thousand kip goes in the SHARE jar. This helps someone who needs a little help.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'fr',x:50,y:60,s:90,m:'cheer',a:'float'},{txt:'Save + Spend + Share',x:50,y:12,s:22,c:'#6a1b9a',a:'pop'}],cap:'Every time Mimi gets money, she fills all three jars. What a great habit!'}
+]},
+{id:'goal',title:'Saving for a Goal',icon:'🚲',scenes:[
+ {bg:['#bfe9ff','#e8f8e0'],st:[{e:'🚲',x:68,y:52,s:90,a:'bounce'},{p:'fr',x:25,y:62,s:84,m:'happy',a:'float'},{txt:'Goal: 100,000 kip',x:50,y:10,s:22,c:'#1565c0',a:'pop'}],cap:'Your friend Bao wants a bicycle. It costs one hundred thousand kip. That is a lot!'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{e:'💵',x:25,y:50,s:60,a:'pop'},{e:'🐷',x:70,y:56,s:80,a:'bounce'},{txt:'Get 20,000 → Save 10,000',x:50,y:12,s:20,c:'#6d4c41',a:'pop'}],cap:'Every week Bao gets twenty thousand kip. He saves ten thousand and spends the rest.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{txt:'Week 5',x:50,y:14,s:26,c:'#2e7d32',a:'pop'},{num:[10000,50000],x:50,y:48,s:40,c:'#2e7d32',unit:' kip'},{e:'🐷',x:50,y:80,s:56,a:'bounce'}],cap:'Week by week, the savings grow. After five weeks, Bao has fifty thousand kip.'},
+ {bg:['#ffe5f0','#ffd0e0'],st:[{e:'🍦',x:70,y:46,s:70,a:'bounce'},{p:'fr',x:28,y:62,s:84,m:'happy',a:'float'},{txt:'Not today!',x:30,y:12,s:22,c:'#c2185b',a:'pop'}],cap:'Ice cream looks so yummy! But Bao says not today. His big goal is more important.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{e:'🚲',x:68,y:52,s:90,a:'bounce'},{p:'fr',x:25,y:62,s:84,m:'cheer',a:'float'},{num:[50000,100000],x:50,y:12,s:28,c:'#e65100',unit:' kip'}],cap:'After ten weeks, Bao has one hundred thousand kip. He buys his bicycle!'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'me',x:50,y:60,s:90,m:'cheer',a:'float'},{txt:'Patience pays off!',x:50,y:12,s:24,c:'#6a1b9a',a:'pop'}],cap:'Saving takes patience, but it works. Small steps lead to big goals.'}
+]},
+{id:'bank',title:'The Bank and Interest',icon:'🏦',scenes:[
+ {bg:['#bfe9ff','#fff1c9'],st:[{e:'📦',x:30,y:56,s:70,a:'pop'},{e:'🕵️',x:75,y:50,s:60,a:'slide'},{txt:'Money at home can get lost!',x:50,y:12,s:20,c:'#c62828',a:'pop'}],cap:'If you keep lots of money at home, it can get lost or stolen. Where can it be safe?'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{e:'🏦',x:50,y:50,s:100,a:'pop'},{e:'🔒',x:80,y:30,s:40,a:'float'},{p:'fr',x:18,y:66,s:70,m:'happy',a:'float'}],cap:'A bank keeps your money safe. You can take it out when you need it.'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{e:'🏦',x:22,y:48,s:70,a:'pop'},{e:'➡️',x:48,y:48,s:36,a:'float'},{e:'🏪',x:76,y:48,s:70,a:'pop'},{txt:'The bank lends money to others',x:50,y:12,s:18,c:'#6d4c41',a:'pop'}],cap:'The bank lends some of the money to other people for their business. To say thank you, it pays you a little extra. This extra is called interest.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{e:'🌱',x:50,y:62,s:50,a:'grow'},{num:[100000,105000],x:50,y:14,s:32,c:'#2e7d32',unit:' kip'}],cap:'Say you save one hundred thousand kip and the bank pays five percent each year. After one year you have one hundred five thousand. This is only an example, real banks are different.'},
+ {bg:['#e8f8e0','#a5e6a0'],st:[{e:'🌳',x:50,y:58,s:100,a:'grow'},{num:[105000,110250],x:50,y:14,s:32,c:'#1b5e20',unit:' kip'}],cap:'In year two, the interest also earns interest. Your money grows like a plant. This is called compound interest.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'me',x:50,y:60,s:90,m:'cheer',a:'float'},{txt:'Start early!',x:50,y:12,s:26,c:'#6a1b9a',a:'pop'}],cap:'The earlier you start saving, the more time your money has to grow. Ask a grown-up to help you open an account.'}
+]},
+{id:'safe',title:'Staying Safe with Money',icon:'🔒',scenes:[
+ {bg:['#ffe9d6','#ffd0b0'],st:[{e:'📱',x:50,y:52,s:100,a:'shake'},{txt:'YOU WON 10 MILLION KIP! Send your PIN!',x:50,y:12,s:16,c:'#c62828',a:'pop'}],cap:'A message pops up. You won ten million kip! Just send your bank PIN. Wow, right?'},
+ {bg:['#ffd6d6','#ffb3b3'],st:[{p:'me',x:30,y:60,s:90,m:'oops',a:'float'},{e:'🛑',x:72,y:50,s:80,a:'pop'}],cap:'Stop! This is a trick. It is called a scam. Scammers want your money and your secrets.'},
+ {bg:['#e3f2fd','#bbdefb'],st:[{e:'🔒',x:30,y:48,s:70,a:'pop'},{txt:'PIN and passwords are SECRET',x:62,y:36,s:20,c:'#1565c0',a:'pop'},{p:'me',x:70,y:70,s:60,m:'happy',a:'float'}],cap:'Never share your PIN or your passwords with anyone, even if they sound friendly. Only you and your parents should know them.'},
+ {bg:['#fff3d6','#ffe0a3'],st:[{e:'🎁',x:30,y:50,s:70,a:'bounce'},{txt:'Too good to be true?',x:62,y:36,s:20,c:'#e65100',a:'pop'},{e:'🤔',x:70,y:70,s:50,a:'float'}],cap:'If something sounds too good to be true, it usually is. Free money does not just arrive in a message.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{p:'me',x:28,y:62,s:80,m:'happy',a:'float'},{e:'👨‍👩‍👧',x:70,y:56,s:80,a:'pop'},{txt:'Ask a grown-up first',x:50,y:12,s:22,c:'#2e7d32',a:'pop'}],cap:'Before you click a link or send any money, ask a grown-up first. If something feels strange, tell them right away.'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'me',x:50,y:60,s:90,m:'cheer',a:'float'},{txt:'Safe and smart!',x:50,y:12,s:26,c:'#6a1b9a',a:'pop'}],cap:'You know the rules. Keep secrets secret, and ask a grown-up. You are safe and smart!'}
+]},
+{id:'lemonade',title:'Lemonade Business',icon:'🍋',scenes:[
+ {bg:['#bfe9ff','#fff8c0'],st:[{p:'fr',x:28,y:62,s:84,m:'cheer',a:'float'},{e:'🍋',x:70,y:50,s:70,a:'bounce'},{txt:'Rex starts a lemonade stand!',x:50,y:10,s:20,c:'#f9a825',a:'pop'}],cap:'Your friend Rex starts a lemonade stand. First he has to buy lemons and sugar.'},
+ {bg:['#ffe5e0','#ffd0c8'],st:[{e:'🛒',x:30,y:52,s:70,a:'pop'},{txt:'Cost: 2,000 kip',x:68,y:44,s:26,c:'#c62828',a:'pop'}],cap:'The lemons and sugar cost two thousand kip. That money is called the cost.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{e:'🥤',x:28,y:52,s:70,a:'bounce'},{txt:'10 cups × 500 kip',x:68,y:40,s:22,c:'#e65100',a:'pop'}],cap:'Rex sells ten cups. Each cup costs five hundred kip.'},
+ {bg:['#e8f8e0','#c7efb5'],st:[{e:'💵',x:30,y:50,s:60,a:'bounce'},{num:[0,5000],x:68,y:44,s:34,c:'#2e7d32',unit:' kip'}],cap:'Ten cups times five hundred makes five thousand kip. That money coming in is the income.'},
+ {bg:['#fff8d0','#ffe58a'],st:[{txt:'5,000 − 2,000',x:50,y:28,s:28,c:'#6d4c41',a:'pop'},{num:[0,3000],x:50,y:62,s:44,c:'#1b5e20',unit:' kip profit'}],cap:'Income minus cost is the profit. Five thousand take away two thousand is three thousand kip profit!'},
+ {bg:['#e5dcff','#f6d8ff'],st:[{p:'fr',x:50,y:60,s:90,m:'cheer',a:'float'},{txt:'Price too high = no buyers. Too low = no profit.',x:50,y:12,s:15,c:'#6a1b9a',a:'pop'}],cap:'If the price is too high, nobody buys. If it is too low, there is no profit. Good business finds the middle.'}
+]}
+];
+
+const ZS=(typeof Audio!=='undefined')?new Audio():null;
+function friendType(k){return Object.keys(PETS).filter(t=>t!==k.pet)[0]}
+function stageHTML(sc,k){
+  const bg=`background:linear-gradient(${sc.bg[0]},${sc.bg[1]})`;
+  const items=sc.st.map((it,n)=>{
+    const pos=`left:${it.x}%;top:${it.y}%`;const a=it.a?` a-${it.a}`:'';const dl=`animation-delay:${(n*0.12).toFixed(2)}s`;
+    if(it.p){const t=it.p==='me'?k.pet:(it.p==='fr'?friendType(k):it.p);return `<div class="it${a}" style="${pos};${dl}">${mascot(t,it.m||'happy',it.s,it.p==='me'?(k.total||0):0)}</div>`}
+    if(it.e)return `<div class="it${a}" style="${pos};font-size:${it.s}px;${dl}">${it.e}</div>`;
+    if(it.num)return `<div class="it a-pop cnt" data-from="${it.num[0]}" data-to="${it.num[1]}" data-unit="${it.unit||''}" style="${pos};font-size:${it.s}px;color:${it.c||'#333'}">${it.num[0].toLocaleString()}${it.unit||''}</div>`;
+    return `<div class="it wrap${a}" style="${pos};font-size:${it.s}px;color:${it.c||'#333'};${dl}">${it.txt}</div>`;
+  }).join('');
+  return `<div class="stage" style="${bg}">${items}</div>`;
+}
+function fitItems(){
+  try{const st=document.querySelector('.stage');if(!st)return;const W=st.clientWidth;if(!W)return;
+    st.querySelectorAll('.it').forEach(el=>{const w=el.offsetWidth;let cx=parseFloat(el.style.left)/100*W;cx=Math.max(w/2+6,Math.min(W-w/2-6,cx));el.style.left=cx+'px'})}catch(e){}
+}
+function runCounters(){
+  try{document.querySelectorAll('.cnt').forEach(el=>{const a=+el.dataset.from,b=+el.dataset.to,u=el.dataset.unit||'';const t0=Date.now(),D=1800;
+    const iv=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/D);el.textContent=Math.round(a+(b-a)*p).toLocaleString()+u;if(p>=1)clearInterval(iv)},40)})}catch(e){}
+}
+function storyList(){
+  const k=kidById(cur);k.stories=k.stories||{};
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><div class="pts">⭐ ${k.points}</div></div>
+  <h2>🎬 Money Cartoons</h2><div class="muted">Short cartoon stories about money. Watch, listen, then take the money quiz!</div>
+  ${STORIES.map(s=>`<div class="scard" onclick="sfx('tap');storyPlay('${s.id}',0)"><div class="ic">${s.icon}</div><div style="flex:1"><b>${s.title}</b><div class="muted">${s.scenes.length} scenes · about 2 min</div></div><div>${k.stories[s.id]?'✅':'▶'}</div></div>`).join('')}
+  <button class="btn blue" onclick="introExplore('money',false)">💰 Money quiz</button>`);
+}
+function narrate(id,i){try{if(!ZS)return;ZS.pause();ZS.src='audio/'+id+'-'+(i+1)+'.mp3';const p=ZS.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function storyPlay(id,i){
+  const k=kidById(cur),s=STORIES.find(x=>x.id===id),sc=s.scenes[i];
+  render(`<div class="top"><button class="btn grey small" onclick="try{ZS.pause()}catch(e){};storyList()">✖ Close</button><div class="lvl">${s.icon} ${s.title}</div></div>
+  ${stageHTML(sc,k)}
+  <div class="dots">${s.scenes.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+  <div class="scap">${sc.cap}</div>
+  <div class="row"><button class="btn grey" ${i===0?'disabled style="opacity:.4"':`onclick="storyPlay('${id}',${i-1})"`}>◀ Back</button><button class="btn purple" onclick="narrate('${id}',${i})">🔊 Again</button><button class="btn green" onclick="${i===s.scenes.length-1?`storyEnd('${id}')`:`storyPlay('${id}',${i+1})`}">${i===s.scenes.length-1?'Finish ✔':'Next ▶'}</button></div>`);
+  fitItems();runCounters();narrate(id,i);
+}
+function storyEnd(id){
+  const k=kidById(cur),s=STORIES.find(x=>x.id===id);k.stories=k.stories||{};
+  try{ZS.pause()}catch(e){}
+  let msg='Great watching!';
+  if(!k.stories[id]){k.stories[id]=today();k.points+=10;k.total+=10;msg='+10 ⭐ for watching your first time!';
+    if(STORIES.every(x=>k.stories[x.id])){k.badges=k.badges||[];if(!k.badges.includes('stories')){k.badges.push('stories');msg+=' 🎬 New badge: all cartoons watched!'}}
+    save()}
+  sfx('win');confetti(50);
+  render(`<div class="card"><div class="big">${s.icon}🎉</div><h2 style="text-align:center">${s.title}</h2><div class="kid">${msg}</div></div>
+  ${buddy(k,'cheer','You learned something new about money!',90)}
+  <button class="btn blue" onclick="introExplore('money',false)">💰 Try the money quiz</button>
+  <button class="btn" onclick="storyPlay('${id}',0)">▶ Watch again</button>
+  <button class="btn green" onclick="storyList()">🎬 More cartoons</button>
+  <button class="btn grey" onclick="openKid('${cur}')">Home</button>`);
+}
+
 function blockLabel(b){
   if(b==='explore'){const m=MODS[exploreMod()];return `${m.icon} ${m.name}`}
   return BL[b].icon+' '+BL[b].name;
@@ -750,6 +934,7 @@ function openKid(id){
   <div style="margin-top:8px;font-size:24px">${BADGEHTML||'<span class="muted">Win badges by practising!</span>'}</div></div>
   ${ORDER.map(b=>`<div class="blk b-${b} ${k.plan.blocks[b]?'done':''}" onclick="${b==='explore'?`introExplore('${exploreMod()}',true)`:`startBlock('${b}',true)`}">
    <div class="ic">${k.plan.blocks[b]?'✅':BL[b].icon}</div><div class="tt"><b>${blockLabel(b)}</b><div class="muted">${b==='zh'?'Lesson '+(zhLessonOf(k)+1)+': '+ZHL[zhLessonOf(k)].title+' · ':''}${BL[b].n} questions · about ${BL[b].min} min</div></div><div>▶</div></div>`).join('')}
+  <button class="btn" style="background:#ec4899;box-shadow:0 6px 0 #a02768" onclick="storyList()">🎬 Money cartoons</button>
   <button class="btn purple" onclick="practiceMenu()">🎯 Extra practice</button>
   <button class="btn blue" onclick="shop()">🎁 Rewards shop</button>
   <button class="btn grey small" onclick="pickBuddy('${k.id}')">🐾 Change buddy</button>`);
@@ -832,6 +1017,7 @@ function answer(idx){
   }
 }
 const BADGES={
+ stories:['🎬','Watched all money cartoons'],
  first:['🎯','First round done'],perfect:['🏆','Perfect score'],s3:['🔥','3-day streak'],s7:['🌈','7-day streak'],
  p500:['💎','500 points earned'],p2000:['👑','2,000 points earned'],allday:['🌟','All 4 done in a day'],
  money:['💰','Money & trade explorer'],code:['💻','Coder'],ai:['🤖','AI explorer'],zh50:['🇨🇳','50 Chinese answers right'],en50:['📖','50 English answers right']
@@ -886,7 +1072,11 @@ function finishBlock(){
     else if(k.mrun.length===2&&k.mrun.every(x=>x<=0.4)&&k.level>1){k.level--;k.mrun=[];mAdv="Let's build strong. Back to Maths Level "+k.level+' for a bit.'}
     save();
   }
+  let xAdv=null;
+  if(quiz.block==='explore'&&quiz.topic&&XORD[quiz.topic])xAdv=bump(k,quiz.topic,quiz.right/quiz.n,MODS[quiz.topic].name);
+  else if(quiz.block==='english')xAdv=bump(k,'english',quiz.right/quiz.n,'English');
   finishBlock0();
+  if(xAdv)mAdv=(mAdv?mAdv+'<br>':'')+xAdv;
   if(zhAdv||mAdv){try{$('app').insertAdjacentHTML('beforeend',(mAdv?'<div class="card kid">'+mAdv+'</div>':'')+(zhAdv?'<div class="card kid">🔓 '+zhAdv+'</div>':''))}catch(e){}}
   try{
     const good=quiz.right>=Math.ceil(quiz.n/2);const all=doneCount(k)===4&&k.plan.allBonus;
