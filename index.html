@@ -92,8 +92,8 @@ const DEF={
     {id:4,name:'New book',cost:3000}
   ],
   kids:[
-    {id:'melanie',name:'Melanie',grade:3,level:4,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}},
-    {id:'amira',name:'Amira',grade:1,level:2,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}}
+    {id:'melanie',name:'Melanie',grade:3,level:1,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}},
+    {id:'amira',name:'Amira',grade:1,level:1,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}}
   ],
   log:[],requests:[]
 };
@@ -145,11 +145,73 @@ function zhQ(level){
 }
 function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=0.8;speechSynthesis.speak(u)}catch(e){}}
 
+
+// ===== Chinese starter path =====
+const ZHL=[
+ {title:'Numbers 1 to 5',kind:'sound',tip:'Say each word out loud 3 times. Count on your fingers!',items:[['一','yī','one','1️⃣'],['二','èr','two','2️⃣'],['三','sān','three','3️⃣'],['四','sì','four','4️⃣'],['五','wǔ','five','5️⃣']]},
+ {title:'Numbers 6 to 10',kind:'sound',tip:'Count from 1 to 10 in Chinese, then do it again faster.',items:[['六','liù','six','6️⃣'],['七','qī','seven','7️⃣'],['八','bā','eight','8️⃣'],['九','jiǔ','nine','9️⃣'],['十','shí','ten','🔟']]},
+ {title:'Say hello!',kind:'sound',tip:'Wave and say nǐ hǎo to someone at home.',items:[['你好','nǐ hǎo','hello','🙋'],['谢谢','xièxie','thank you','🙏'],['再见','zàijiàn','goodbye','👋'],['对不起','duìbuqǐ','sorry','😔']]},
+ {title:'The 4 tones',kind:'tone',tip:'Tones change the meaning. Use your hand to draw each tone in the air.',items:[]},
+ {title:'My family',kind:'sound',tip:'Say the word, then point to a person in your family.',items:[['爸爸','bàba','dad','👨'],['妈妈','māma','mum','👩'],['爷爷','yéye','grandpa','👴'],['奶奶','nǎinai','grandma','👵']]},
+ {title:'Animals 1',kind:'sound',tip:'Make the animal sound, then say its Chinese name.',items:[['猫','māo','cat','🐱'],['狗','gǒu','dog','🐶'],['鱼','yú','fish','🐟'],['鸟','niǎo','bird','🐦'],['兔子','tùzi','rabbit','🐰']]},
+ {title:'Animals 2',kind:'sound',tip:'Which animal is your favourite? Say it in Chinese!',items:[['马','mǎ','horse','🐴'],['牛','niú','cow','🐮'],['猪','zhū','pig','🐷'],['鸡','jī','chicken','🐔'],['大象','dàxiàng','elephant','🐘']]},
+ {title:'Colours',kind:'sound',tip:'Find something red, yellow, blue, green and white around you.',items:[['红色','hóngsè','red','🔴'],['黄色','huángsè','yellow','🟡'],['蓝色','lánsè','blue','🔵'],['绿色','lǜsè','green','🟢'],['白色','báisè','white','⚪']]},
+ {title:'Food and drink',kind:'sound',tip:'Say the word before you eat or drink it today.',items:[['水','shuǐ','water','💧'],['米饭','mǐfàn','rice','🍚'],['苹果','píngguǒ','apple','🍎'],['香蕉','xiāngjiāo','banana','🍌'],['牛奶','niúnǎi','milk','🥛']]},
+ {title:'My body',kind:'sound',tip:'Touch each part as you say it.',items:[['脚','jiǎo','foot','🦶'],['眼睛','yǎnjing','eyes','👀'],['嘴','zuǐ','mouth','👄'],['耳朵','ěrduo','ear','👂'],['鼻子','bízi','nose','👃']]},
+ {title:'First picture characters',kind:'char',tip:'Many characters began as little pictures. Look for the picture inside each one.',items:[['人','rén','person','🧑'],['口','kǒu','mouth (open)','🗣️'],['手','shǒu','hand','✋'],['目','mù','eye','👁️'],['心','xīn','heart','❤️']]},
+ {title:'Nature characters',kind:'char',tip:'日 looks like the sun. 山 looks like three peaks.',items:[['日','rì','sun','☀️'],['月','yuè','moon','🌙'],['山','shān','mountain','⛰️'],['火','huǒ','fire','🔥'],['木','mù','tree','🌳']]},
+ {title:'Numbers and size',kind:'char',tip:'一 二 三 are 1, 2 and 3 lines. Easy!',items:[['一','yī','1','1️⃣'],['二','èr','2','2️⃣'],['三','sān','3','3️⃣'],['大','dà','big','🐋'],['小','xiǎo','small','🐜']]},
+ {title:'Up, down and good',kind:'char',tip:'You are ready to read your first sentence soon!',items:[['上','shàng','up','⬆️'],['下','xià','down','⬇️'],['好','hǎo','good','👍'],['田','tián','field','🌾'],['女','nǚ','girl','👧']]}
+];
+function zhLessonOf(k){k.zh=k.zh||{lesson:0};return Math.max(0,Math.min(k.zh.lesson||0,ZHL.length-1))}
+const TONEQ=[
+ ['Which tone goes <b>UP</b>, like asking a question?','Tone 2 (á) rises, like saying "Huh?".','Tone 2 á','Tone 1 ā','Tone 3 ǎ','Tone 4 à'],
+ ['Which tone <b>falls fast</b>, like saying "No!"?','Tone 4 (à) drops sharply.','Tone 4 à','Tone 1 ā','Tone 2 á','Tone 3 ǎ'],
+ ['Which tone is <b>high and flat</b>, like singing one note?','Tone 1 (ā) stays high and flat.','Tone 1 ā','Tone 2 á','Tone 3 ǎ','Tone 4 à'],
+ ['Which tone <b>dips down and then up</b>?','Tone 3 (ǎ) goes down, then up.','Tone 3 ǎ','Tone 1 ā','Tone 2 á','Tone 4 à'],
+ ['māma (mum) has which tone on mā?','mā is Tone 1: high and flat.','Tone 1 ā','Tone 2 á','Tone 3 ǎ','Tone 4 à'],
+ ['rén (person) has which tone?','rén is Tone 2: it goes up.','Tone 2 á','Tone 1 ā','Tone 3 ǎ','Tone 4 à'],
+ ['hǎo (good) has which tone?','hǎo is Tone 3: down, then up.','Tone 3 ǎ','Tone 1 ā','Tone 2 á','Tone 4 à'],
+ ['dà (big) has which tone?','dà is Tone 4: it falls fast.','Tone 4 à','Tone 1 ā','Tone 2 á','Tone 3 ǎ']
+];
+function zhPathQ(k){
+  const li=zhLessonOf(k),L=ZHL[li];
+  if(L.kind==='tone'){const t=pick(TONEQ);return {kind:'zh',topic:'zh',expl:t[1],text:`<div class="big" style="font-size:24px">${t[0]}</div>`,answer:t[2],options:shuffle(t.slice(2)),cls:''}}
+  const prev=[];ZHL.slice(0,li).forEach(x=>x.items.forEach(it=>prev.push({it,kind:x.kind})));
+  const fresh=Math.random()<0.7||!prev.length;
+  const src=fresh?{it:pick(L.items),kind:L.kind}:pick(prev);const w=src.it;
+  const pool=[...L.items,...prev.map(p=>p.it)].filter(x=>x[3]!==w[3]&&x[1]!==w[1]&&x[2]!==w[2]&&x[0]!==w[0]);
+  const others=[];for(const c of shuffle(pool)){if(others.every(o=>o[3]!==c[3]&&o[1]!==c[1]&&o[2]!==c[2]&&o[0]!==c[0]))others.push(c);if(others.length===3)break}
+  const ex=`${w[3]} ${w[0]} (${w[1]}) = ${w[2]}`;
+  const type=src.kind==='char'?pick(['ch2pic','pic2ch','ch2en','hear2ch']):pick(['hear','py2pic','pic2py','hear2py']);
+  const emo=[w[3],...others.map(o=>o[3])],mk=(a)=>shuffle(a);
+  const Q=(text,answer,options,extra)=>Object.assign({kind:'zh',topic:'zh',expl:ex,text,answer,options:mk(options),cls:'hanzi-opt'},extra||{});
+  if(type==='hear')return Q(`<div class="hanzi">🔊</div><div class="muted">Listen. What is it?</div>`,w[3],emo,{speak:w[0],autoSpeak:true});
+  if(type==='py2pic')return Q(`<div class="big" style="font-size:44px">${w[1]}</div><div class="muted">Which picture is it?</div>`,w[3],emo,{speak:w[0]});
+  if(type==='pic2py')return Q(`<div class="hanzi">${w[3]}</div><div class="muted">How do you say it?</div>`,w[1],[w[1],...others.map(o=>o[1])],{cls:'',speak:w[0]});
+  if(type==='hear2py')return Q(`<div class="hanzi">🔊</div><div class="muted">Listen. Which one did you hear?</div>`,w[1],[w[1],...others.map(o=>o[1])],{cls:'',speak:w[0],autoSpeak:true});
+  if(type==='ch2pic')return Q(`<div class="hanzi">${w[0]}</div><div class="muted">Which picture is it?</div>`,w[3],emo,{speak:w[0]});
+  if(type==='pic2ch')return Q(`<div class="hanzi">${w[3]}</div><div class="muted">Pick the Chinese character</div>`,w[0],[w[0],...others.map(o=>o[0])]);
+  if(type==='ch2en')return Q(`<div class="hanzi">${w[0]}</div><div class="muted">${w[1]} · What does it mean?</div>`,w[2],[w[2],...others.map(o=>o[2])],{cls:'',speak:w[0]});
+  return Q(`<div class="hanzi">🔊</div><div class="muted">Listen. Pick the character</div>`,w[0],[w[0],...others.map(o=>o[0])],{speak:w[0],autoSpeak:true});
+}
+function zhIntro(planned){
+  const k=kidById(cur),li=zhLessonOf(k),L=ZHL[li];
+  let cards;
+  if(L.kind==='tone')cards=[['妈','mā','Tone 1: high and flat ➡️','mum'],['人','rén','Tone 2: goes UP ↗️','person'],['好','hǎo','Tone 3: down, then up ↘️↗️','good'],['大','dà','Tone 4: falls fast ↘️','big']].map(c=>`<div class="card" style="display:flex;align-items:center;gap:12px"><div class="hanzi" style="font-size:54px">${c[0]}</div><div style="flex:1"><b style="font-size:22px">${c[1]}</b> <span class="muted">${c[3]}</span><div>${c[2]}</div></div><button class="btn grey small" onclick="speak('${c[0]}')">🔊</button></div>`).join('');
+  else cards=L.items.map(c=>`<div class="card" style="display:flex;align-items:center;gap:12px"><div style="font-size:48px">${c[3]}</div><div style="flex:1"><b style="font-size:${L.kind==='char'?34:22}px">${L.kind==='char'?c[0]+' ':''}${L.kind==='char'?'<span style="font-size:20px">'+c[1]+'</span>':c[1]}</b><div class="muted">${c[2]}${L.kind==='sound'?' · '+c[0]:''}</div></div><button class="btn grey small" onclick="speak('${c[0]}')">🔊</button></div>`).join('');
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><div class="lvl">Lesson ${li+1} of ${ZHL.length}</div></div>
+  <h2>🇨🇳 ${L.title}</h2>${buddy(k,'happy','Tap 🔊, listen, then say it out loud!',72)}
+  ${cards}<div class="tip" style="margin:10px 0">${L.tip}</div>
+  <button class="btn green" onclick="startBlock0('zh',${planned})">Start the quiz ▶</button>`);
+}
+
 // ================= Maths (Singapore-style topics) =================
 const TOPICS={
  1:[['add','Adding to 20'],['sub','Taking away within 20'],['cmp','Bigger or smaller'],['pat','Number patterns'],['wp','Story problems']],
  2:[['add','Adding (2-digit)'],['sub','Taking away (2-digit)'],['mul','Times tables 2 to 5'],['div','Sharing & division'],['pat','Number patterns'],['geo','Shapes & perimeter'],['money','Money (kip)'],['wp','Story problems']],
  3:[['add','Adding big numbers'],['sub','Taking away big numbers'],['mul','Times tables'],['div','Sharing & division'],['frac','Fractions'],['money','Money (kip)'],['wp','Story problems']],
+ 5:[['mul','Multiplying big numbers'],['div','Long division'],['frac','Fractions (harder)'],['ratio','Ratio'],['pct','Percentages'],['avg','Averages'],['geo','Area & perimeter'],['money','Money (kip)'],['wp','Multi-step problems']],
  4:[['add','Adding (4-digit)'],['sub','Taking away (4-digit)'],['mul','Multiplying'],['div','Dividing'],['frac','Fractions'],['geo','Area & perimeter'],['money','Money (kip)'],['wp','Multi-step problems']]
 };
 const topicsOf=L=>TOPICS[L]||TOPICS[3];
@@ -162,7 +224,117 @@ function mkOpts(ans,gen){
   return shuffle([...set]);
 }
 function near(ans,spread){return ()=>ans+pick([-10,-2,-1,1,2,10,rnd(-spread,spread)])}
+
+// ===== Maths level 5 (P5 and up) with bar models =====
+const BMC=['#ef476f','#3b82f6','#f5a623','#22c55e','#8b5cf6'];
+function bm(rows,note){
+  const maxU=Math.max(...rows.map(r=>r.parts.reduce((s,p)=>s+p.u,0)));
+  const u=Math.floor(265/maxU),H=rows.length*36+(note?24:0)+6;
+  let s=`<svg viewBox="0 0 350 ${H}" width="100%" style="max-width:350px;display:block;margin:8px auto">`;
+  rows.forEach((r,i)=>{const y=4+i*36;
+    s+=`<text x="2" y="${y+19}" font-size="13" font-weight="700" fill="#2b2d42">${r.label}</text>`;
+    let x=72;r.parts.forEach((p,j)=>{const w=p.u*u;
+      s+=`<rect x="${x}" y="${y}" width="${w}" height="28" rx="5" fill="${p.c||BMC[i%BMC.length]}" stroke="#fff" stroke-width="2"/><text x="${x+w/2}" y="${y+19}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${p.t||''}</text>`;x+=w});});
+  if(note)s+=`<text x="72" y="${rows.length*36+16}" font-size="13" font-weight="700" fill="#2b2d42">${note}</text>`;
+  return s+'</svg>';
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function mathQ5(topic){
+  const ts=TOPICS[5];if(!topic||!ts.some(t=>t[0]===topic))topic=pick(ts)[0];
+  const nm=pick(NAMES),nm2=pick(NAMES.filter(x=>x!==nm)),th=pick(THINGS);
+  const kip=v=>v.toLocaleString()+' kip';
+  let text,ans,expl,opts,fmt=x=>x.toLocaleString();
+  const mk=(a,unit)=>mkOpts(a,()=>a+unit*pick([-3,-2,-1,1,2,3,10,-10]));
+  if(topic==='mul'){
+    const a=rnd(120,480),b=rnd(12,29),t=Math.floor(b/10)*10,o=b%10;ans=a*b;
+    text=`${a} × ${b} = ?`;expl=`${a} × ${b} = ${a} × ${t} + ${a} × ${o} = ${a*t} + ${a*o} = ${ans}.`;
+    opts=mkOpts(ans,()=>ans+pick([-100,-10,10,100,a,-a,rnd(-40,40)||7]));
+  }else if(topic==='div'){
+    const b=rnd(6,15),q=rnd(12,75),a=b*q;ans=q;text=`${a} ÷ ${b} = ?`;
+    expl=`${a} ÷ ${b} = ${q}, because ${b} × ${q} = ${a}. Check: ${b} × ${q-q%10} = ${b*(q-q%10)}, plus ${b} × ${q%10} = ${b*(q%10)}.`;
+    opts=mkOpts(ans,()=>ans+pick([-10,-2,-1,1,2,10]));
+  }else if(topic==='frac'){
+    const t=rnd(1,3);
+    if(t===1){const d=pick([3,4,5,6,8]),n=rnd(1,d-1),W=d*rnd(2,9)*1000;ans=W-W/d*n;
+      text=`${nm} had ${kip(W)}. She spent ${n}/${d} of it. How much is left?`;
+      expl=`1 part = ${W.toLocaleString()} ÷ ${d} = ${(W/d).toLocaleString()}. Spent: ${n} × ${(W/d).toLocaleString()} = ${(W/d*n).toLocaleString()}. Left: ${W.toLocaleString()} − ${(W/d*n).toLocaleString()} = ${ans.toLocaleString()} kip.`+bm([{label:'Money',parts:Array.from({length:d},(_,i)=>({u:1,t:i<n?'spent':'left',c:i<n?'#ef476f':'#22c55e'}))}],`${d} equal parts`);
+      opts=mk(ans,W/d>=1000?1000:500);fmt=v=>v.toLocaleString();
+      return {kind:'math',topic,text,answer:fmt(ans),options:opts.map(fmt),expl,cls:''};
+    }else if(t===2){
+      let a,b,c,d,nn,dd;let g=0;
+      do{b=pick([2,3,4,6,8]);d=pick([2,3,4,6,8]);a=rnd(1,b-1);c=rnd(1,d-1);nn=a*d+c*b;dd=b*d;g=gcd(nn,dd);}while(b===d||nn/dd>=1||a/b===c/d);
+      const sn=nn/g,sd=dd/g;ans=sn+'/'+sd;
+      text=`${a}/${b} + ${c}/${d} = ?`;
+      expl=`Make the bottoms the same: ${a}/${b} = ${a*d}/${dd} and ${c}/${d} = ${c*b}/${dd}. Add: ${nn}/${dd}${g>1?' = '+sn+'/'+sd:''}.`;
+      const wrong=new Set([`${a+c}/${b+d}`,`${nn}/${dd}`,`${sn+1}/${sd}`,`${sn}/${sd+1}`,`${sn+2}/${sd}`,`${Math.max(1,sn-1)}/${sd}`]);wrong.delete(ans);
+      const o=[ans,...shuffle([...wrong]).slice(0,3)];let z=2;while(o.length<4){const s=`${z}/${sd+z}`;if(!o.includes(s))o.push(s);z++}
+      return {kind:'math',topic,text,answer:ans,options:shuffle(o),expl,cls:''};
+    }else{
+      const d=pick([3,4,5,6,8]),n=rnd(2,d-1),k=rnd(3,12);ans=d*k;
+      text=`${n}/${d} of a number is ${n*k}. What is the number?`;
+      expl=`${n} parts = ${n*k}, so 1 part = ${n*k} ÷ ${n} = ${k}. The whole has ${d} parts: ${d} × ${k} = ${ans}.`+bm([{label:'Number',parts:Array.from({length:d},(_,i)=>({u:1,t:i<n?String(k):'?',c:i<n?'#3b82f6':'#aaa'}))}],`${n} parts = ${n*k}`);
+      opts=mkOpts(ans,()=>ans+pick([-k,k,-2*k,2*k,-1,1,d]));
+    }
+  }else if(topic==='ratio'){
+    const t=rnd(1,3);let a=rnd(1,5),b=rnd(1,5);while(a===b)b=rnd(1,5);const k=rnd(4,15);
+    if(t===1){const T=(a+b)*k;ans=Math.max(a,b)*k;text=`${nm} and ${nm2} share ${T} ${th} in the ratio ${a} : ${b}. How many does the one with the bigger share get?`;
+      expl=`${a} + ${b} = ${a+b} units. 1 unit = ${T} ÷ ${a+b} = ${k}. Bigger share = ${Math.max(a,b)} × ${k} = ${ans}.`+bm([{label:nm,parts:Array.from({length:a},()=>({u:1,t:k}))},{label:nm2,parts:Array.from({length:b},()=>({u:1,t:k}))}],`Total ${T}`);}
+    else if(t===2){const T=(a+b)*k;ans=b*k;text=`The ratio of boys to girls is ${a} : ${b}. There are ${T} children in all. How many girls?`;
+      expl=`${a+b} units in all. 1 unit = ${T} ÷ ${a+b} = ${k}. Girls = ${b} × ${k} = ${ans}.`+bm([{label:'Boys',parts:Array.from({length:a},()=>({u:1,t:k}))},{label:'Girls',parts:Array.from({length:b},()=>({u:1,t:k}))}],`Total ${T}`);}
+    else{ans=b*k;text=`The ratio of red to blue ${th} is ${a} : ${b}. There are ${a*k} red. How many blue?`;
+      expl=`${a} units = ${a*k}, so 1 unit = ${k}. Blue = ${b} × ${k} = ${ans}.`+bm([{label:'Red',parts:Array.from({length:a},()=>({u:1,t:k}))},{label:'Blue',parts:Array.from({length:b},()=>({u:1,t:'?'}))}]);}
+    opts=mkOpts(ans,()=>ans+pick([-k,k,-1,1,2*k,-2*k]));
+  }else if(topic==='pct'){
+    const t=rnd(1,3);
+    if(t===1){const p=pick([5,10,20,25,30,40,50,75]),w=pick([40,60,80,120,160,200,240,300,400,500]);ans=w*p/100;text=`What is ${p}% of ${w}?`;
+      expl=`${p}% = ${p}/100. ${w} × ${p} ÷ 100 = ${ans}. Tip: 10% of ${w} is ${w/10}.`;opts=mkOpts(ans,()=>ans+pick([-10,-5,-1,1,5,10,w/10]));}
+    else if(t===2){const pr=pick([40000,60000,80000,120000,200000]),p=pick([10,20,25,50]);ans=pr*(100-p)/100;
+      text=`A bag costs ${kip(pr)}. It has a ${p}% discount. What is the sale price?`;
+      expl=`Discount = ${p}% of ${pr.toLocaleString()} = ${(pr*p/100).toLocaleString()}. Sale price = ${pr.toLocaleString()} − ${(pr*p/100).toLocaleString()} = ${ans.toLocaleString()} kip.`;
+      opts=mk(ans,pr>=100000?5000:2000);return {kind:'math',topic,text,answer:fmt(ans),options:opts.map(fmt),expl,cls:''};}
+    else{let b,a;do{b=pick([20,25,40,50,200]);a=rnd(1,b-1)}while((a*100)%b!==0);ans=a*100/b;text=`${a} out of ${b} is what percent?`;
+      expl=`${a}/${b} × 100 = ${ans}%.`;opts=mkOpts(ans,()=>ans+pick([-10,-5,-2,2,5,10]));
+      return {kind:'math',topic,text,answer:ans+'%',options:opts.map(v=>v+'%'),expl,cls:''};}
+  }else if(topic==='avg'){
+    if(Math.random()<0.55){const n=pick([3,4,5]);let vals,last;const target=rnd(60,90);
+      do{vals=Array.from({length:n-1},()=>rnd(45,100));last=n*target-vals.reduce((s,v)=>s+v,0)}while(last<35||last>100);
+      vals.push(last);ans=target;text=`Test scores: ${vals.join(', ')}. What is the average?`;
+      expl=`Add them: ${vals.join(' + ')} = ${n*target}. Divide by ${n}: ${n*target} ÷ ${n} = ${target}.`;opts=mkOpts(ans,()=>ans+pick([-5,-3,-2,-1,1,2,3,5]));}
+    else{const n=pick([4,5]),avg=rnd(12,30);const known=Array.from({length:n-1},()=>rnd(Math.max(5,avg-8),avg+8));ans=n*avg-known.reduce((s,v)=>s+v,0);
+      if(ans<1){return mathQ5('avg')}
+      text=`The average of ${n} numbers is ${avg}. ${n-1} of them are ${known.join(', ')}. What is the last number?`;
+      expl=`Total = ${n} × ${avg} = ${n*avg}. Known total = ${known.reduce((s,v)=>s+v,0)}. Last number = ${n*avg} − ${known.reduce((s,v)=>s+v,0)} = ${ans}.`;opts=mkOpts(ans,()=>ans+pick([-5,-2,-1,1,2,5,10]));}
+  }else if(topic==='geo'){
+    const t=rnd(1,3);
+    if(t===1){let b,hh;do{b=rnd(4,20);hh=rnd(3,16)}while((b*hh)%2);ans=b*hh/2;text=`A triangle has a base of ${b} cm and a height of ${hh} cm. What is its area (cm²)?`;expl=`Area of a triangle = base × height ÷ 2 = ${b} × ${hh} ÷ 2 = ${ans} cm².`;}
+    else if(t===2){const L=rnd(5,15),W=rnd(2,L-1);ans=2*(L+W);text=`A rectangle has an area of ${L*W} cm² and a length of ${L} cm. What is its perimeter (cm)?`;expl=`Width = ${L*W} ÷ ${L} = ${W} cm. Perimeter = 2 × (${L} + ${W}) = ${ans} cm.`;}
+    else{const s=rnd(3,15);ans=s*s;text=`A square has a perimeter of ${4*s} cm. What is its area (cm²)?`;expl=`Side = ${4*s} ÷ 4 = ${s} cm. Area = ${s} × ${s} = ${ans} cm².`;}
+    opts=mkOpts(ans,()=>ans+pick([-4,-2,-1,1,2,4,rnd(-9,9)||3]));
+  }else if(topic==='money'){
+    const p1=rnd(7,13)*500,p2=rnd(3,6)*500,n1=rnd(2,6),n2=rnd(2,5),T=n1*p1+n2*p2;let pay=Math.ceil(T/10000)*10000;if(pay===T)pay+=10000;ans=pay-T;
+    text=`${nm} buys ${n1} notebooks at ${kip(p1)} each and ${n2} pens at ${kip(p2)} each. She pays ${kip(pay)}. How much change?`;
+    expl=`Notebooks: ${n1} × ${p1.toLocaleString()} = ${(n1*p1).toLocaleString()}. Pens: ${n2} × ${p2.toLocaleString()} = ${(n2*p2).toLocaleString()}. Total = ${T.toLocaleString()}. Change = ${pay.toLocaleString()} − ${T.toLocaleString()} = ${ans.toLocaleString()} kip.`;
+    opts=mk(ans,500);return {kind:'math',topic,text,answer:fmt(ans),options:opts.map(fmt),expl,cls:''};
+  }else{ // wp
+    const t=rnd(1,4);
+    if(t===1){const m=rnd(2,5),k=rnd(4,20),T=(m+1)*k;ans=m*k;text=`${nm} has ${m} times as many ${th} as ${nm2}. Together they have ${T}. How many does ${nm} have?`;
+      expl=`${nm2} = 1 unit, ${nm} = ${m} units. ${m+1} units = ${T}, so 1 unit = ${k}. ${nm} = ${m} × ${k} = ${ans}.`+bm([{label:nm2,parts:[{u:1,t:k}]},{label:nm,parts:Array.from({length:m},()=>({u:1,t:k}))}],`Total ${T}`);
+      opts=mkOpts(ans,()=>ans+pick([-k,k,-2,2,-1,1]));}
+    else if(t===2){const x=rnd(4,20),n=rnd(10,40),T=2*n+x;ans=n;text=`${nm} has ${x} more ${th} than ${nm2}. Together they have ${T}. How many does ${nm2} have?`;
+      expl=`Take away the extra ${x}: ${T} − ${x} = ${T-x}. Share equally: ${T-x} ÷ 2 = ${n}.`+bm([{label:nm2,parts:[{u:3,t:'?'}]},{label:nm,parts:[{u:3,t:'?'},{u:1,t:x,c:'#f5a623'}]}],`Total ${T}`);
+      opts=mkOpts(ans,()=>ans+pick([-x,x,-2,2,-1,1,x/2|0||3]));}
+    else if(t===3){const k=rnd(2,9),T=15*k*1000;const book=T*2/5,rem=T-book,pen=rem/3;ans=rem-pen;
+      text=`${nm} had ${kip(T)}. She spent 2/5 on a book and 1/3 of the rest on a pen. How much is left?`;
+      expl=`Book: 2/5 × ${T.toLocaleString()} = ${book.toLocaleString()}. Rest: ${rem.toLocaleString()}. Pen: 1/3 × ${rem.toLocaleString()} = ${pen.toLocaleString()}. Left: ${rem.toLocaleString()} − ${pen.toLocaleString()} = ${ans.toLocaleString()} kip.`;
+      opts=mk(ans,1000);return {kind:'math',topic,text,answer:fmt(ans),options:opts.map(fmt),expl,cls:''};}
+    else{const sp=rnd(40,90),h=pick([2,3,4]),h2=pick([5,6,7]);ans=sp*h2;text=`A bus travels ${sp*h} km in ${h} hours. It keeps the same speed. How far does it go in ${h2} hours?`;
+      expl=`Speed = ${sp*h} ÷ ${h} = ${sp} km per hour. Distance = ${sp} × ${h2} = ${ans} km.`;opts=mkOpts(ans,()=>ans+pick([-sp,sp,-10,10,-20,20]));}
+  }
+  return {kind:'math',topic,text,answer:fmt(ans),options:opts.map(fmt),expl,cls:''};
+}
+
 function mathQ(L,topic){
+  if(L>=5)return mathQ5(topic);
   const ts=topicsOf(L);
   if(!topic||!ts.some(t=>t[0]===topic))topic=pick(ts)[0];
   let text,ans,expl,opts,fmt=x=>String(x);
@@ -437,7 +609,7 @@ function engQ(k){
 const BL={
  math:{n:8,name:'Maths',icon:'➕',min:10},
  english:{n:5,name:'English',icon:'📖',min:5},
- zh:{n:5,name:'Chinese 中文',icon:'🇨🇳',min:5},
+ zh:{n:6,name:'Chinese 中文',icon:'🇨🇳',min:5},
  explore:{n:6,name:'Explorer',icon:'🚀',min:10}
 };
 const ORDER=['math','english','zh','explore'];
@@ -559,12 +731,12 @@ function openKid(id){
   const BADGEHTML=k.badges.map(b=>`<span title="${BADGES[b][1]}">${BADGES[b][0]}</span>`).join(' ');
   render(`<div class="top"><button class="btn grey small" onclick="home()">← Back</button><div class="pts">⭐ ${k.points}</div></div>
   ${buddy(k,n===4?'cheer':'happy',n===4?'All 4 done today! You are a star!':sayPick(k)(SAY.hi),96)}<div style="margin:0 4px 6px"><span class="lvl">Level ${lvlOf(k.total||0)}</span> <span class="muted">${PETS[k.pet].name} grows as you earn ⭐</span><div class="bar" style="height:12px;margin-top:4px"><div style="width:${lvlPct(k.total||0)}%;background:#a855f7"></div></div></div>
-  <div class="card"><b>Today's 30 minutes</b> <span class="muted">· ${n}/4 done · ⏱ ${mins} min · 🔥 ${k.streak}-day streak</span>
+  <div class="card"><b>Today's 30 minutes</b> <span class="muted">· ${n}/4 done · ⏱ ${mins} min · 🔥 ${k.streak}-day streak · ➕ Maths level ${k.level}/5</span>
   <div class="bar" style="margin:8px 0"><div style="width:${n/4*100}%"></div></div>
   <div class="muted">Points today: ${k.today.pts}/${S.dailyCap}. Finish all 4 for a +30 ⭐ bonus!</div>
   <div style="margin-top:8px;font-size:24px">${BADGEHTML||'<span class="muted">Win badges by practising!</span>'}</div></div>
   ${ORDER.map(b=>`<div class="blk b-${b} ${k.plan.blocks[b]?'done':''}" onclick="${b==='explore'?`introExplore('${exploreMod()}',true)`:`startBlock('${b}',true)`}">
-   <div class="ic">${k.plan.blocks[b]?'✅':BL[b].icon}</div><div class="tt"><b>${blockLabel(b)}</b><div class="muted">${BL[b].n} questions · about ${BL[b].min} min</div></div><div>▶</div></div>`).join('')}
+   <div class="ic">${k.plan.blocks[b]?'✅':BL[b].icon}</div><div class="tt"><b>${blockLabel(b)}</b><div class="muted">${b==='zh'?'Lesson '+(zhLessonOf(k)+1)+': '+ZHL[zhLessonOf(k)].title+' · ':''}${BL[b].n} questions · about ${BL[b].min} min</div></div><div>▶</div></div>`).join('')}
   <button class="btn purple" onclick="practiceMenu()">🎯 Extra practice</button>
   <button class="btn blue" onclick="shop()">🎁 Rewards shop</button>
   <button class="btn grey small" onclick="pickBuddy('${k.id}')">🐾 Change buddy</button>`);
@@ -590,14 +762,18 @@ function introExplore(mod,planned){
   <button class="btn green" onclick="startBlock('explore',${planned},'${mod}')">Start the quiz</button>`);
 }
 function startBlock(block,planned,topic){
-  quiz={block,planned,topic,n:BL[block].n,i:0,right:0,earned:0,q:null,locked:false,missed:[],t0:Date.now()};
+  if(block==='zh')return zhIntro(planned);
+  return startBlock0(block,planned,topic);
+}
+function startBlock0(block,planned,topic){
+  quiz={block,planned,topic,zhL:(block==='zh'?zhLessonOf(kidById(cur)):null),n:BL[block].n,i:0,right:0,earned:0,q:null,locked:false,missed:[],t0:Date.now()};
   nextQ();
 }
 function genQ(k){
   switch(quiz.block){
     case 'math':return mathQ(k.level,quiz.topic||(Math.random()<0.4?weakTopic(k):undefined));
     case 'english':return engQ(k);
-    case 'zh':return zhQ(k.level);
+    case 'zh':return zhPathQ(k);
     case 'explore':return bankQ(quiz.topic||exploreMod(),k);
   }
 }
@@ -687,7 +863,18 @@ function finishBlock0(){
 }
 
 function finishBlock(){
-  const k=kidById(cur);finishBlock0();
+  const k=kidById(cur);
+  let zhAdv=null;
+  if(quiz.block==='zh'&&quiz.zhL!==null&&quiz.right>=Math.ceil(quiz.n*0.8)&&zhLessonOf(k)===quiz.zhL&&(k.zh.lesson||0)<ZHL.length){k.zh.lesson=(k.zh.lesson||0)+1;save();zhAdv=k.zh.lesson>=ZHL.length?'You finished the whole Chinese starter path!':'Lesson unlocked: '+ZHL[k.zh.lesson].title}
+  let mAdv=null;
+  if(quiz.block==='math'&&!quiz.topic){
+    k.mrun=(k.mrun||[]);k.mrun.push(quiz.right/quiz.n);k.mrun=k.mrun.slice(-2);
+    if(k.mrun.length===2&&k.mrun.every(x=>x>=0.8)&&k.level<5){k.level++;k.mrun=[];mAdv='⬆️ Maths level up! You are now on Level '+k.level}
+    else if(k.mrun.length===2&&k.mrun.every(x=>x<=0.4)&&k.level>1){k.level--;k.mrun=[];mAdv="Let's build strong. Back to Maths Level "+k.level+' for a bit.'}
+    save();
+  }
+  finishBlock0();
+  if(zhAdv||mAdv){try{$('app').insertAdjacentHTML('beforeend',(mAdv?'<div class="card kid">'+mAdv+'</div>':'')+(zhAdv?'<div class="card kid">🔓 '+zhAdv+'</div>':''))}catch(e){}}
   try{
     const good=quiz.right>=Math.ceil(quiz.n/2);const all=doneCount(k)===4&&k.plan.allBonus;
     const mood=good?'cheer':'oops';
@@ -768,7 +955,7 @@ function reqRefund(id){const r=S.requests.find(x=>x.id===id);r.done=true;kidById
 function editKid(id){
   const k=kidById(id);
   const n=prompt('Name',k.name);if(n)k.name=n;
-  const g=parseInt(prompt('Singapore maths level for practice (1 to 4). 1=P1, 2=P2, 3=P3, 4=P4',k.level));if(g>=1&&g<=4)k.level=g;
+  const g=parseInt(prompt('Maths level (1 to 5). 1=P1, 2=P2, 3=P3, 4=P4, 5=P5 and up',k.level));if(g>=1&&g<=5)k.level=g;
   save();parent();
 }
 function adjust(id){
