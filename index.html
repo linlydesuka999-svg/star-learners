@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Star Learners</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#8fd3ff">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:ui-rounded,"Marker Felt","Chalkboard SE","Baloo 2","Comic Sans MS",system-ui,-apple-system,"Noto Sans SC",sans-serif;color:#2b2d42;min-height:100vh;
+ background:linear-gradient(180deg,#8fd3ff 0%,#c9f0ff 38%,#fff6d6 70%,#ffe3b8 100%) fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;background:radial-gradient(60px 40px at 15% 100%,#7bd88f 98%,transparent 100%),radial-gradient(90px 55px at 50% 100%,#5ec576 98%,transparent 100%),radial-gradient(70px 42px at 85% 100%,#7bd88f 98%,transparent 100%);z-index:-1}
+.cloud{position:fixed;top:60px;width:90px;height:30px;background:#fff;border-radius:30px;opacity:.85;z-index:-1;animation:drift 40s linear infinite}
+.cloud:after{content:"";position:absolute;left:18px;top:-16px;width:44px;height:36px;background:#fff;border-radius:50%}
+@keyframes drift{from{left:-120px}to{left:110%}}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 110px}
+h1,h2,h3{margin:8px 0;text-shadow:0 2px 0 #fff8}
+h1{font-size:32px;text-align:center;color:#ff6b35}
+.card{background:#fff;border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 5px 0 #0001,0 8px 18px #0001;border:3px solid #fff}
+.btn{display:block;width:100%;border:0;border-radius:20px;padding:15px;font-size:19px;font-weight:800;font-family:inherit;background:#ff9f1c;color:#fff;margin:10px 0;cursor:pointer;box-shadow:0 6px 0 #c77700;transition:transform .08s,box-shadow .08s;text-shadow:0 2px 0 #0003}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #c77700}
+.btn.blue{background:#3b82f6;box-shadow:0 6px 0 #1d56b8}.btn.blue:active{box-shadow:0 1px 0 #1d56b8}
+.btn.green{background:#22c55e;box-shadow:0 6px 0 #138a3e}.btn.green:active{box-shadow:0 1px 0 #138a3e}
+.btn.grey{background:#a8b0c0;box-shadow:0 6px 0 #7b8499}.btn.grey:active{box-shadow:0 1px 0 #7b8499}
+.btn.red{background:#ef4444;box-shadow:0 6px 0 #a82525}
+.btn.purple{background:#a855f7;box-shadow:0 6px 0 #6f2ca8}.btn.purple:active{box-shadow:0 1px 0 #6f2ca8}
+.btn.small{display:inline-block;width:auto;padding:9px 16px;font-size:15px;box-shadow:0 4px 0 #7b8499}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pts{background:linear-gradient(#fff3a8,#ffd84d);border-radius:22px;padding:7px 15px;font-weight:900;box-shadow:0 3px 0 #d9a800;border:2px solid #fff}
+.big{font-size:34px;text-align:center;margin:14px 0;min-height:60px;font-weight:800}
+.hanzi{font-size:72px}
+.opt{font-size:22px;padding:17px}
+.opt.hanzi-opt{font-size:38px}
+#opts .btn:nth-child(1){background:#ef476f;box-shadow:0 6px 0 #a82a4a}
+#opts .btn:nth-child(2){background:#3b82f6;box-shadow:0 6px 0 #1d56b8}
+#opts .btn:nth-child(3){background:#f5a623;box-shadow:0 6px 0 #b87400}
+#opts .btn:nth-child(4){background:#8b5cf6;box-shadow:0 6px 0 #5b34b8}
+.ok{background:#22c55e!important;box-shadow:0 6px 0 #138a3e!important;animation:pop .5s}
+.bad{background:#9aa3b5!important;box-shadow:0 6px 0 #6b7388!important;animation:shake .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+input,select{width:100%;padding:12px;font-size:16px;border:3px solid #e1e6f0;border-radius:14px;margin:4px 0;font-family:inherit}
+.bar{height:18px;background:#fff;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:inset 0 2px 4px #0002}
+.bar>div{height:100%;background:repeating-linear-gradient(45deg,#22c55e 0 12px,#4ade80 12px 24px);border-radius:10px;transition:width .4s}
+.muted{color:#6b7288;font-size:14px}
+.kid{font-size:22px;text-align:center;font-weight:800}
+.blk{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 5px 0 #0002;cursor:pointer;border:3px solid #fff;transition:transform .1s}
+.blk:active{transform:scale(.97)}
+.blk .ic{font-size:30px;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff}
+.blk.b-math .ic{background:#ef476f}.blk.b-english .ic{background:#3b82f6}.blk.b-zh .ic{background:#f5a623}.blk.b-explore .ic{background:#8b5cf6}
+.blk .tt{flex:1}.blk.done{background:#dcfce7;border-color:#86efac}.blk.done .ic{background:#22c55e}
+.tip{background:#eef6ff;border-left:8px solid #3b82f6;border-radius:16px;padding:14px;font-size:18px;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
+code{background:#f3f3f3;padding:2px 6px;border-radius:6px;font-family:monospace}
+.mascot{display:inline-block;animation:float 3s ease-in-out infinite}
+.mascot.cheer{animation:float .6s ease-in-out infinite}
+.mascot.oops{animation:none}
+.arm{transform-origin:50% 20%;animation:wave 1.2s ease-in-out infinite}
+.buddy{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:10px 14px;font-size:16px;font-weight:700;box-shadow:0 4px 0 #0001;flex:1;border:3px solid #fff}
+.bubble:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.lvl{display:inline-block;background:#8b5cf6;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:900}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pickc{background:#fff;border-radius:22px;padding:10px;text-align:center;box-shadow:0 5px 0 #0002;cursor:pointer;font-weight:900;border:3px solid #fff}
+.pickc:active{transform:scale(.95)}
+.conf{position:fixed;top:0;width:12px;height:16px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards;border-radius:3px}
+.starbig{display:inline-block;font-size:64px;animation:starpop .6s both}
+.sound{position:fixed;right:12px;bottom:12px;z-index:50;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#8b5cf6;color:#fff;font-size:22px;box-shadow:0 4px 0 #5b34b8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ================= data =================
+const KEY='starLearnersV2';
+const DEF={
+  pin:'1234',
+  rate:{points:100,kip:1000},   // 100 points = 1,000 kip (parent can change)
+  dailyCap:250,                  // max question points per child per day (bonuses are extra)
+  rewards:[
+    {id:1,name:'25 min game time',cost:150},
+    {id:2,name:'Small snack',cost:250},
+    {id:3,name:'10,000 kip',cost:1000},
+    {id:4,name:'New book',cost:3000}
+  ],
+  kids:[
+    {id:'melanie',name:'Melanie',grade:3,level:4,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}},
+    {id:'amira',name:'Amira',grade:1,level:2,points:0,total:0,streak:0,lastDay:'',today:{day:'',pts:0},stats:{},topics:{},badges:[],plan:{day:'',blocks:{},sec:0},hist:{}}
+  ],
+  log:[],requests:[]
+};
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmtD(new Date());
+const yesterday=()=>fmtD(new Date(Date.now()-864e5));
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const kidById=id=>S.kids.find(k=>k.id===id);
+const tierOf=k=>k.level<=2?'A':'B';
+
+// ================= Chinese words =================
+const W1=[
+['一','yī','one','1️⃣'],['二','èr','two','2️⃣'],['三','sān','three','3️⃣'],['四','sì','four','4️⃣'],['五','wǔ','five','5️⃣'],
+['六','liù','six','6️⃣'],['七','qī','seven','7️⃣'],['八','bā','eight','8️⃣'],['九','jiǔ','nine','9️⃣'],['十','shí','ten','🔟'],
+['大','dà','big','🐘'],['小','xiǎo','small','🐜'],['人','rén','person','🧑'],['口','kǒu','mouth','👄'],['手','shǒu','hand','✋'],
+['日','rì','sun / day','☀️'],['月','yuè','moon / month','🌙'],['水','shuǐ','water','💧'],['火','huǒ','fire','🔥'],['山','shān','mountain','⛰️'],
+['木','mù','tree / wood','🌳'],['上','shàng','up','⬆️'],['下','xià','down','⬇️'],['你','nǐ','you','👉'],['我','wǒ','I / me','🙋'],
+['好','hǎo','good','👍'],['爸爸','bàba','dad','👨'],['妈妈','māma','mum','👩'],['猫','māo','cat','🐱'],['狗','gǒu','dog','🐶'],
+['鱼','yú','fish','🐟'],['鸟','niǎo','bird','🐦'],['米饭','mǐfàn','rice','🍚'],['苹果','píngguǒ','apple','🍎'],['书','shū','book','📚'],
+['学校','xuéxiào','school','🏫'],['老师','lǎoshī','teacher','👩‍🏫'],['谢谢','xièxie','thank you','🙏'],['你好','nǐ hǎo','hello','👋'],['再见','zàijiàn','goodbye','👋']
+];
+const W3=[
+['朋友','péngyou','friend','🧑‍🤝‍🧑'],['喜欢','xǐhuan','like','❤️'],['今天','jīntiān','today','📅'],['明天','míngtiān','tomorrow','➡️'],['昨天','zuótiān','yesterday','⬅️'],
+['颜色','yánsè','colour','🎨'],['红色','hóngsè','red','🔴'],['蓝色','lánsè','blue','🔵'],['绿色','lǜsè','green','🟢'],['黄色','huángsè','yellow','🟡'],
+['爷爷','yéye','grandpa (father\'s side)','👴'],['奶奶','nǎinai','grandma (father\'s side)','👵'],['哥哥','gēge','older brother','👦'],['姐姐','jiějie','older sister','👧'],['弟弟','dìdi','younger brother','🧒'],
+['妹妹','mèimei','younger sister','👧'],['医生','yīshēng','doctor','🧑‍⚕️'],['警察','jǐngchá','police','👮'],['电话','diànhuà','phone','📞'],['电脑','diànnǎo','computer','💻'],
+['汽车','qìchē','car','🚗'],['飞机','fēijī','aeroplane','✈️'],['火车','huǒchē','train','🚆'],['天气','tiānqì','weather','🌤️'],['下雨','xià yǔ','rain','🌧️'],
+['西瓜','xīguā','watermelon','🍉'],['香蕉','xiāngjiāo','banana','🍌'],['牛奶','niúnǎi','milk','🥛'],['鸡蛋','jīdàn','egg','🥚'],['面包','miànbāo','bread','🍞'],
+['图书馆','túshūguǎn','library','📖'],['足球','zúqiú','football','⚽'],['游泳','yóuyǒng','swim','🏊'],['唱歌','chàng gē','sing','🎤'],['跳舞','tiàowǔ','dance','💃'],
+['高兴','gāoxìng','happy','😀'],['生气','shēngqì','angry','😠'],['中国','Zhōngguó','China','🇨🇳'],['老挝','Lǎowō','Laos','🇱🇦'],['学习','xuéxí','study','✏️']
+];
+function zhQ(level){
+  const list=level<=2?W1:(Math.random()<0.3?W1:W3);
+  const w=pick(list);
+  const others=shuffle(list.filter(x=>x!==w)).slice(0,3);
+  const ex=`${w[0]} (${w[1]}) = ${w[2]}`;
+  const type=pick(['c2e','e2c','listen','py']);
+  if(type==='c2e')return {kind:'zh',topic:'zh',expl:ex,text:`<div class="hanzi">${w[0]}</div><div class="muted">What does this mean?</div>`,speak:w[0],answer:w[2],options:shuffle([w[2],...others.map(o=>o[2])]),cls:''};
+  if(type==='e2c')return {kind:'zh',topic:'zh',expl:ex,text:`<div class="hanzi">${w[3]}</div><div class="muted">${w[2]}: pick the Chinese</div>`,answer:w[0],options:shuffle([w[0],...others.map(o=>o[0])]),cls:'hanzi-opt'};
+  if(type==='listen')return {kind:'zh',topic:'zh',expl:ex,text:`<div class="hanzi">🔊</div><div class="muted">Listen and pick the word</div>`,speak:w[0],autoSpeak:true,answer:w[0],options:shuffle([w[0],...others.map(o=>o[0])]),cls:'hanzi-opt'};
+  return {kind:'zh',topic:'zh',expl:ex,text:`<div class="hanzi">${w[0]}</div><div class="muted">Pick the pinyin</div>`,speak:w[0],answer:w[1],options:shuffle([w[1],...others.map(o=>o[1])]),cls:''};
+}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=0.8;speechSynthesis.speak(u)}catch(e){}}
+
+// ================= Maths (Singapore-style topics) =================
+const TOPICS={
+ 1:[['add','Adding to 20'],['sub','Taking away within 20'],['cmp','Bigger or smaller'],['pat','Number patterns'],['wp','Story problems']],
+ 2:[['add','Adding (2-digit)'],['sub','Taking away (2-digit)'],['mul','Times tables 2 to 5'],['div','Sharing & division'],['pat','Number patterns'],['geo','Shapes & perimeter'],['money','Money (kip)'],['wp','Story problems']],
+ 3:[['add','Adding big numbers'],['sub','Taking away big numbers'],['mul','Times tables'],['div','Sharing & division'],['frac','Fractions'],['money','Money (kip)'],['wp','Story problems']],
+ 4:[['add','Adding (4-digit)'],['sub','Taking away (4-digit)'],['mul','Multiplying'],['div','Dividing'],['frac','Fractions'],['geo','Area & perimeter'],['money','Money (kip)'],['wp','Multi-step problems']]
+};
+const topicsOf=L=>TOPICS[L]||TOPICS[3];
+const NAMES=['Noy','Somsy','Mai','Lek','Tia','Ton','Dao','Khamla'];
+const THINGS=['apples','stickers','pencils','marbles','books','sweets'];
+function mkOpts(ans,gen){
+  const set=new Set([ans]);let n=0;
+  while(set.size<4&&n++<100){const v=gen();if(v>=0&&v!==ans)set.add(v)}
+  let k=1;while(set.size<4){set.add(ans+k++)}
+  return shuffle([...set]);
+}
+function near(ans,spread){return ()=>ans+pick([-10,-2,-1,1,2,10,rnd(-spread,spread)])}
+function mathQ(L,topic){
+  const ts=topicsOf(L);
+  if(!topic||!ts.some(t=>t[0]===topic))topic=pick(ts)[0];
+  let text,ans,expl,opts,fmt=x=>String(x);
+  const nm=pick(NAMES),th=pick(THINGS);
+  if(topic==='add'){
+    let a,b;
+    if(L===1){a=rnd(1,12);b=rnd(1,20-a)}else if(L===2){a=rnd(10,70);b=rnd(5,99-a)}else if(L===3){a=rnd(100,700);b=rnd(50,999-a)}else{a=rnd(1000,6000);b=rnd(500,9999-a)}
+    ans=a+b;text=`${a} + ${b} = ?`;expl=`${a} + ${b} = ${ans}. Add the ones first, then tens, hundreds${L===4?' and thousands':''}.`;
+  }else if(topic==='sub'){
+    let a,b;
+    if(L===1){a=rnd(3,20);b=rnd(1,a)}else if(L===2){a=rnd(20,99);b=rnd(5,a)}else if(L===3){a=rnd(200,999);b=rnd(50,a)}else{a=rnd(2000,9999);b=rnd(500,a)}
+    ans=a-b;text=`${a} − ${b} = ?`;expl=`${a} − ${b} = ${ans}. Check: ${ans} + ${b} = ${a}.`;
+  }else if(topic==='mul'){
+    if(L===4){const a=rnd(11,99),b=rnd(2,9);ans=a*b;text=`${a} × ${b} = ?`;expl=`${a} × ${b}: split ${a} into ${Math.floor(a/10)*10} + ${a%10}. ${Math.floor(a/10)*10}×${b} = ${Math.floor(a/10)*10*b}, ${a%10}×${b} = ${(a%10)*b}. Total ${ans}.`}
+    else{const a=L===2?rnd(2,5):rnd(2,12),b=L===2?rnd(2,9):rnd(2,12);ans=a*b;text=`${a} × ${b} = ?`;expl=`${a} × ${b} = ${ans}. That is ${b} groups of ${a}.`}
+  }else if(topic==='div'){
+    if(L===4){const b=rnd(2,9),q=rnd(11,99);const a=b*q;ans=q;text=`${a} ÷ ${b} = ?`;expl=`${a} ÷ ${b} = ${q} because ${b} × ${q} = ${a}.`}
+    else{const b=rnd(2,L===2?5:12),q=rnd(2,L===2?9:12),a=b*q;ans=q;text=`${a} ÷ ${b} = ?`;expl=`${a} ÷ ${b} = ${q} because ${b} × ${q} = ${a}.`}
+  }else if(topic==='cmp'){
+    const x=rnd(1,20);let y=rnd(1,20);while(y===x)y=rnd(1,20);
+    const big=Math.random()<0.5;ans=big?Math.max(x,y):Math.min(x,y);
+    text=`Which number is ${big?'bigger':'smaller'}?<br>${x} or ${y}`;
+    expl=`${Math.max(x,y)} is bigger than ${Math.min(x,y)}.`;
+    const os=new Set([x,y]);while(os.size<4)os.add(rnd(1,20));
+    return {kind:'math',topic,text,answer:String(ans),options:shuffle([...os].map(String)),expl,cls:''};
+  }else if(topic==='pat'){
+    const s=rnd(1,10),st=pick([2,3,5,10]);
+    const seq=[0,1,2,3].map(i=>s+i*st);ans=s+4*st;
+    text=`What comes next?<br>${seq.join(', ')}, ?`;expl=`The numbers go up by ${st} each time, so ${seq[3]} + ${st} = ${ans}.`;
+  }else if(topic==='frac'){
+    if(L===4){
+      const t=rnd(1,3);
+      if(t===1){const d=pick([3,4,5,6,8,10]);const n=rnd(2,d-1);const whole=d*rnd(2,8);ans=whole/d*n;text=`${n}/${d} of ${whole} = ?`;expl=`Split ${whole} into ${d} equal parts: each is ${whole/d}. ${n} parts = ${ans}.`}
+      else if(t===2){const b=pick([2,3,4,5]);const a=rnd(1,b-1);const k=rnd(2,4);ans=a*k;text=`${a}/${b} = ?/${b*k}<br><span class="muted">(find the missing top number)</span>`;expl=`Multiply top and bottom by ${k}: ${a}×${k} = ${ans}, ${b}×${k} = ${b*k}.`}
+      else{const d=pick([5,6,8,10,12]);const x=rnd(1,Math.floor(d/2)),y=rnd(1,d-x-1||1);ans=x+y;text=`${x}/${d} + ${y}/${d} = ?/${d}<br><span class="muted">(find the missing top number)</span>`;expl=`Same bottom number, so add the tops: ${x} + ${y} = ${ans}. Answer ${ans}/${d}.`}
+    }else{
+      const d=pick([2,3,4,5]);const n=L===3?rnd(1,d-1):1;const whole=d*rnd(2,6);
+      ans=whole/d*n;text=`${n}/${d} of ${whole} = ?`;
+      expl=`Split ${whole} into ${d} equal parts: each part is ${whole/d}. ${n} part${n>1?'s':''} = ${ans}.`;
+    }
+  }else if(topic==='geo'){
+    if(L<=2){const s=rnd(2,9);ans=4*s;text=`A square has sides of ${s} cm. What is its perimeter?`;expl=`Perimeter = add all 4 sides: ${s}+${s}+${s}+${s} = ${ans} cm.`}
+    else{
+      const w=rnd(3,15),h=rnd(2,12);
+      if(Math.random()<0.5){ans=w*h;text=`A rectangle is ${w} cm long and ${h} cm wide. What is its area (cm²)?`;expl=`Area = length × width = ${w} × ${h} = ${ans} cm².`}
+      else{ans=2*(w+h);text=`A rectangle is ${w} cm long and ${h} cm wide. What is its perimeter (cm)?`;expl=`Perimeter = 2 × (${w} + ${h}) = ${ans} cm.`}
+    }
+  }else if(topic==='money'){
+    const a=rnd(1,9)*1000,b=rnd(1,9)*1000;
+    const t=Math.random();
+    if(L>=3&&t<0.35){const u=rnd(2,9)*500,q=rnd(2,9);ans=u*q;text=`${q} notebooks cost ${u.toLocaleString()} kip each. How much in total?`;expl=`${q} × ${u.toLocaleString()} = ${ans.toLocaleString()} kip.`}
+    else if(t<0.7){ans=a+b;text=`A pen costs ${a.toLocaleString()} kip and a notebook costs ${b.toLocaleString()} kip. How much altogether?`;expl=`${a.toLocaleString()} + ${b.toLocaleString()} = ${ans.toLocaleString()} kip.`}
+    else{const hi=Math.max(a,b)+rnd(1,5)*1000,lo=Math.min(a,b);ans=hi-lo;text=`You pay ${hi.toLocaleString()} kip for something that costs ${lo.toLocaleString()} kip. How much change?`;expl=`${hi.toLocaleString()} − ${lo.toLocaleString()} = ${ans.toLocaleString()} kip.`}
+    const unit=ans%1000===0?1000:500;
+    opts=mkOpts(ans/unit,()=>ans/unit+pick([-3,-2,-1,1,2,3])).map(v=>v*unit);
+    return {kind:'math',topic,text,answer:ans.toLocaleString(),options:opts.map(v=>v.toLocaleString()),expl,cls:''};
+  }else{ // wp
+    const t=Math.random();
+    if(L===1){
+      const a=rnd(3,12),b=rnd(2,8);
+      if(t<0.5){ans=a+b;text=`${nm} has ${a} ${th}. A friend gives ${b} more. How many now?`;expl=`${a} + ${b} = ${ans}.`}
+      else{ans=a;text=`${nm} had ${a+b} ${th} and gave away ${b}. How many left?`;expl=`${a+b} − ${b} = ${ans}.`}
+    }else if(L===4){
+      if(t<0.4){const a=rnd(3,9),n=rnd(12,48),s=rnd(5,a*n-1);ans=a*n-s;text=`A shop has ${a} boxes with ${n} ${th} in each. It sells ${s}. How many are left?`;expl=`${a} × ${n} = ${a*n}. Then ${a*n} − ${s} = ${ans}.`}
+      else if(t<0.7){const k=rnd(3,8),each=rnd(12,60),extra=rnd(5,40);ans=k*each+extra;text=`${nm} packs ${k} bags with ${each} ${th} each, then adds ${extra} loose ones. How many ${th} in all?`;expl=`${k} × ${each} = ${k*each}. Then + ${extra} = ${ans}.`}
+      else{const g=rnd(3,8),n=rnd(12,40),give=rnd(2,6);ans=n-give;text=`${g*n} ${th} are shared equally among ${g} children. Then each child gives away ${give}. How many does each child have now?`;expl=`${g*n} ÷ ${g} = ${n}. Then ${n} − ${give} = ${ans}.`}
+    }else if(t<0.4){
+      const g=rnd(3,L===2?5:9),n=rnd(3,L===2?6:9);ans=g*n;
+      text=`${nm} has ${g} bags. Each bag has ${n} ${th}. How many ${th} in all?`;expl=`${g} bags × ${n} = ${ans}.`;
+    }else if(t<0.7){
+      const n=rnd(3,9),g=rnd(3,L===2?5:9);ans=n;
+      text=`${n*g} ${th} are shared equally among ${g} children. How many does each child get?`;expl=`${n*g} ÷ ${g} = ${ans}.`;
+    }else{
+      const a=rnd(L===2?20:120,L===2?60:500),b=rnd(10,L===2?30:200),c=rnd(5,a-1);
+      ans=a+b-c;text=`${nm} had ${a} ${th}, got ${b} more, then lost ${c}. How many now?`;expl=`${a} + ${b} = ${a+b}, then ${a+b} − ${c} = ${ans}. Do it in two steps.`;
+    }
+  }
+  opts=opts||mkOpts(ans,near(ans,5)).map(fmt);
+  return {kind:'math',topic,text,answer:fmt(ans),options:opts,expl,cls:''};
+}
+
+// ================= Question banks (English, Money, Coding, AI) =================
+// B(question, explanation, correct answer, wrong answers...)
+const B=(q,e,...o)=>({q,e,o});
+const ENG={
+A:[
+B('She ___ to school every day.','"She" is one person, so the verb takes -es: she goes.','goes','go','going','gone'),
+B('Yesterday we ___ to the park.','"Went" is the past tense of "go".','went','go','goed','going'),
+B('Which word means the same as <b>happy</b>?','Joyful and happy both mean feeling good.','joyful','angry','tired','hungry'),
+B('What is the opposite of <b>ancient</b>?','Ancient means very old. The opposite is modern.','modern','old','tiny','quiet'),
+B('___ dog is very friendly. (It belongs to them.)','"Their" shows something belongs to them.','Their','There','They\'re','Thare'),
+B('One child, two ___.','"Child" is an irregular plural: children.','children','childs','childes','childrens'),
+B('Which word is spelled correctly?','The word is "because": b-e-c-a-u-s-e.','because','becuase','becouse','becaus'),
+B('___ elephant is very big.','Use "an" before a vowel sound.','An','A','Some','Many'),
+B('What is the past tense of <b>run</b>?','Run is irregular: run, ran.','ran','runned','runed','running'),
+B('Which sentence is punctuated correctly?','A question ends with a question mark and starts with a capital letter.','Where are you going?','where are you going?','Where are you going.','Where are you going,'),
+B('Pick the adjective: <i>The fluffy cat slept on the sofa.</i>','An adjective describes a noun. "Fluffy" describes the cat.','fluffy','cat','slept','sofa'),
+B('Pick the verb: <i>The boy kicked the ball.</i>','A verb is an action word. "Kicked" is the action.','kicked','boy','ball','the'),
+B('This box is ___ than that one.','For short adjectives ending in y, change y to i and add -er: heavier.','heavier','more heavy','heavyer','heavy'),
+B('Mai put on her raincoat and took an umbrella. What was the weather probably like?','Raincoat and umbrella are clues for rain.','rainy','sunny','hot','dry'),
+B('The cat is hiding ___ the table.','"Under" tells us where the cat is. It is a preposition.','under','because','and','very'),
+B('Which word is a noun?','A noun names a person, place or thing. "Teacher" is a person.','teacher','quickly','bright','run'),
+B('She is ___ than her brother.','Use -er to compare two things: taller.','taller','tallest','more tall','tall'),
+B('I can ___ the sea from here.','"See" is to look. "Sea" is the water.','see','sea','she','say'),
+B('Which word is spelled correctly?','Remember: i before e in "friend".','friend','freind','frend','frined'),
+B('The word <b>enormous</b> means ___.','Enormous means very, very big.','very big','very small','very old','very loud')
+],
+B:[
+B('By the time we arrived, the film ___ already started.','Use the past perfect "had started" for something that happened before another past event.','had','has','have','was'),
+B('Neither of the boys ___ ready.','"Neither" is singular, so use "was".','was','were','are','been'),
+B('Which word means the same as <b>reluctant</b>?','Reluctant means not wanting to do something.','unwilling','eager','careful','tired'),
+B('What is the opposite of <b>scarce</b>?','Scarce means hard to find. The opposite is plentiful.','plentiful','rare','tiny','fragile'),
+B('The ___ toys were everywhere.','"Children" is already plural, so the possessive is children\'s.','children\'s','childrens\'','childrens','childrens\'s'),
+B('Which word is spelled correctly?','Necessary: one c, two s. (One collar, two sleeves.)','necessary','neccessary','necesary','neccesary'),
+B('Which word is spelled correctly?','Separate has "a rat" in the middle: sep-a-rate.','separate','seperate','separete','sepparate'),
+B('I wanted to go out, ___ it was raining.','"But" joins two ideas that go against each other.','but','so','because','therefore'),
+B('What does <i>It\'s raining cats and dogs</i> mean?','It is an idiom. It means very heavy rain.','It is raining very heavily','Animals are falling','It is raining lightly','It is very cold'),
+B('<i>Her voice was music to my ears.</i> This is a ___.','A metaphor says something IS something else. A simile uses "like" or "as".','metaphor','simile','question','fact'),
+B('Which sentence is in the passive voice?','In the passive voice, the thing receiving the action is the subject: the cake was eaten.','The cake was eaten by the children.','The children ate the cake.','The children are eating the cake.','The children will eat the cake.'),
+B('Which word means <b>not possible</b>?','The prefix im- before p means not: impossible.','impossible','unpossible','dispossible','nonpossible'),
+B('Tom\'s hands were shaking and his voice trembled as he stepped onto the stage. How did Tom feel?','Shaking hands and a trembling voice are clues for nervous.','nervous','bored','angry','sleepy'),
+B('Pick the adverb: <i>She spoke quietly to the baby.</i>','An adverb tells how an action is done. "Quietly" tells how she spoke.','quietly','spoke','baby','she'),
+B('The dog wagged ___ tail.','"Its" shows belonging. "It\'s" means "it is".','its','it\'s','its\'','is'),
+B('What does <i>break the ice</i> mean?','It is an idiom: to start a friendly conversation.','start a friendly conversation','break frozen water','get angry','leave early'),
+B('Pick the preposition: <i>The book is on the shelf.</i>','A preposition shows position. "On" shows where the book is.','on','book','is','shelf'),
+B('This is the ___ day of the year.','Double the t and add -est for the top of three or more: hottest.','hottest','hotest','most hot','hotter'),
+B('Each of the students ___ a book.','"Each" is singular, so use "has".','has','have','having','haves'),
+B('Which word is spelled correctly?','Definitely contains "finite": defi-nite-ly.','definitely','definately','definitly','defanitely')
+]};
+
+const MONEY={
+A:[
+B('Which one is a <b>need</b>?','Needs keep you healthy and safe. Wants are nice to have.','Food','A new toy','Sweets','A new game'),
+B('You have 10,000 kip. You spend 4,000 kip. How much is left?','10,000 − 4,000 = 6,000 kip.','6,000 kip','5,000 kip','14,000 kip','4,000 kip'),
+B('What does <b>saving</b> mean?','Saving is keeping money to use later.','Keeping some money to use later','Spending it all now','Throwing it away','Losing it'),
+B('A bank can pay you extra money for keeping your money there. This extra money is called ___.','Interest is the reward for keeping money in the bank.','interest','a fine','change','a coupon'),
+B('You buy a mango for 2,000 kip and sell it for 3,000 kip. What is your profit?','Profit = selling price − cost = 3,000 − 2,000 = 1,000 kip.','1,000 kip','2,000 kip','5,000 kip','3,000 kip'),
+B('Which one is a <b>want</b>?','You can live without a toy, so it is a want.','A new toy','Water','School books','Medicine'),
+B('Giving some of your money to help others is called ___.','Donating (giving) helps people in need.','donating','borrowing','profit','debt'),
+B('Many people want a toy but there are only a few. The price usually goes ___.','High demand and low supply push prices up.','up','down','to zero','nowhere'),
+B('<b>Bartering</b> means ___.','Barter is swapping things without using money.','swapping things without money','paying with a card','saving in a bank','selling shares'),
+B('You get 5,000 kip a week and save 1,000 kip each week. How much have you saved after 4 weeks?','4 × 1,000 = 4,000 kip.','4,000 kip','5,000 kip','1,000 kip','20,000 kip'),
+B('<b>Earning</b> money means ___.','Earning is getting paid for work or something you sell.','getting paid for work','finding it on the road','spending it','borrowing it'),
+B('Before buying a toy, what is the smartest thing to do?','Comparing prices and asking if you really need it saves money.','Compare prices and ask if you really need it','Buy the first one you see','Buy two','Borrow money')
+],
+B:[
+B('You save 100,000 kip at 5% interest per year. How much interest after one year?','5% of 100,000 = 5,000 kip.','5,000 kip','500 kip','50,000 kip','105,000 kip'),
+B('A shop buys a bag for 30,000 kip and sells it for 45,000 kip. What is the profit?','45,000 − 30,000 = 15,000 kip.','15,000 kip','75,000 kip','30,000 kip','45,000 kip'),
+B('What is a <b>budget</b>?','A budget is a plan for how much you will spend and save.','A plan for spending and saving money','A bank account','A type of tax','A loan'),
+B('What is <b>inflation</b>?','When prices rise over time, the same money buys less.','Prices rising over time so money buys less','Prices always falling','A machine that prints money','A savings rate'),
+B('A <b>share</b> (stock) in a company means you own ___.','Shareholders own a small part of the company.','a small part of the company','a loan to the company','the company\'s debts only','free products'),
+B('Why do people <b>diversify</b> (not put all their money in one thing)?','If one investment does badly, the others can protect you. This lowers risk.','To reduce the risk if one thing does badly','To pay more tax','To pay less interest','Because it is the law'),
+B('Which of these is an <b>asset</b>?','An asset puts money in your pocket, like a shop that earns profit.','A shop that earns money','A loan you owe','An unpaid bill','A broken phone'),
+B('<b>Debt</b> means ___.','Debt is money you owe to someone.','money you owe','money you saved','profit','interest you earn'),
+B('<b>Compound interest</b> means you earn interest on ___.','Interest earns more interest, so savings grow faster over time.','the original money and the interest already added','only the original money','only the interest','neither'),
+B('<b>Exporting</b> means ___.','Export = sell goods to another country. Import = buy from another country.','selling goods to another country','buying goods from abroad','making goods at home','taxing goods'),
+B('Lots of sellers but few buyers. The price tends to ___.','High supply and low demand push prices down.','fall','rise','stay the same','double'),
+B('A business earns 500,000 kip and its costs are 380,000 kip. What is the profit?','500,000 − 380,000 = 120,000 kip.','120,000 kip','880,000 kip','380,000 kip','500,000 kip'),
+B('Laos has no sea coast (it is landlocked). What does this mean for trade?','Goods must travel through neighbouring countries to reach ports.','Goods travel through neighbouring countries to reach the sea','Laos cannot trade','Laos only sells to one country','Shipping is easier'),
+B('If 1 US dollar buys more kip than before, the kip is ___ against the dollar.','You need more kip to buy one dollar, so the kip has weakened.','weaker','stronger','unchanged','free'),
+B('A bag costs 50,000 kip with a 10% discount. How much do you pay?','10% of 50,000 = 5,000. 50,000 − 5,000 = 45,000 kip.','45,000 kip','40,000 kip','49,000 kip','55,000 kip'),
+B('What is an <b>emergency fund</b> for?','It is money set aside for unexpected costs, like repairs or illness.','Unexpected costs','Holidays','Gifts','Buying shares')
+]};
+
+const CODE={
+A:[
+B('A robot follows steps one after another. This is called a ___.','A sequence is steps in order.','sequence','bug','shape','joke'),
+B('<code>Repeat 3 times: clap</code><br>How many claps?','Repeat 3 times means do it 3 times.','3','1','4','6'),
+B('Start at (0,0). ➡️ moves right 1. ⬆️ moves up 1.<br>Steps: ➡️ ➡️ ⬆️. Where do you end?','Two rights = x is 2. One up = y is 1. So (2,1).','(2,1)','(1,2)','(3,0)','(0,3)'),
+B('A <b>bug</b> in code is ___.','A bug is a mistake in the instructions.','a mistake in the instructions','an insect in the computer','a new game','a loud sound'),
+B('<code>Repeat 4 times: jump</code> then <code>wave</code>.<br>How many actions in all?','4 jumps + 1 wave = 5.','5','4','6','8'),
+B('Which one is a loop?','A loop repeats steps.','Repeat 5 times: step forward','Step forward','Stop','Turn left once'),
+B('<code>If it is raining: take an umbrella</code><br>It is sunny. What do you do?','The rule only applies when it is raining.','Do not take an umbrella','Take an umbrella','Stay home','Wear a coat'),
+B('A <b>variable</b> is ___.','A variable is a named box that holds a value.','a named box that stores a value','a bug','a kind of loop','a screen'),
+B('<code>x = 3</code><br><code>x = x + 2</code><br>What is x now?','3 + 2 = 5.','5','3','2','32'),
+B('Computers follow instructions ___.','Computers do exactly what the code says, no more.','exactly','by guessing','when they feel like it','never'),
+B('<b>Debugging</b> means ___.','Debugging is finding and fixing mistakes.','finding and fixing mistakes','deleting the program','making it run faster','drawing a picture'),
+B('<code>Repeat 2 times: (step, turn)</code><br>How many actions in all?','Each time has 2 actions. 2 × 2 = 4.','4','2','3','6')
+],
+B:[
+B('<code>for i in range(3):</code><br>&nbsp;&nbsp;<code>print("Hi")</code><br>How many times does Hi print?','range(3) gives 0, 1, 2. That is 3 times.','3','2','4','1'),
+B('<code>x = 4</code><br><code>y = x * 2</code><br><code>print(y)</code><br>What prints?','y = 4 × 2 = 8.','8','4','6','2'),
+B('<code>if 5 &gt; 3:</code><br>&nbsp;&nbsp;<code>print("A")</code><br><code>else:</code><br>&nbsp;&nbsp;<code>print("B")</code><br>What prints?','5 is greater than 3, so the if part runs.','A','B','AB','Nothing'),
+B('<code>fruits = ["apple","mango","kiwi"]</code><br>What is <code>fruits[0]</code>?','Lists start counting at 0, so index 0 is the first item.','apple','mango','kiwi','0'),
+B('Which line has a mistake?','The bracket is never closed. It needs a ) at the end.','print("Hello"','print("Hello")','x = 5','print(x)'),
+B('<code>total = 0</code><br><code>for n in [1,2,3]:</code><br>&nbsp;&nbsp;<code>total = total + n</code><br><code>print(total)</code><br>What prints?','0+1+2+3 = 6.','6','3','0','123'),
+B('What is a <b>function</b>?','A function is a named, reusable block of code.','A named block of code you can reuse','A type of bug','A computer part','Only a loop'),
+B('<code>i = 0</code><br><code>while i &lt; 3:</code><br>&nbsp;&nbsp;<code>i = i + 1</code><br><code>print(i)</code><br>What prints?','The loop stops when i reaches 3.','3','2','0','4'),
+B('<code>len([4,5,6,7])</code> gives ___.','len counts how many items are in the list.','4','7','22','3'),
+B('The binary number <code>101</code> is what in normal (decimal) numbers?','4 + 0 + 1 = 5.','5','101','3','7'),
+B('An <b>algorithm</b> is ___.','An algorithm is a step-by-step method to solve a problem.','step-by-step instructions to solve a problem','a computer virus','a screen type','a language'),
+B('In Python, <code>"3" + "4"</code> gives ___.','Quotes make them text, so + joins them: "34".','"34"','7','Error','12'),
+B('What does <code>==</code> check?','Double equals checks if two values are equal. Single = stores a value.','Whether two values are equal','It stores a value','It adds','It ends the program')
+]};
+
+const AI={
+A:[
+B('AI learns by looking at lots of ___.','AI is trained on many examples, called data.','examples (data)','candies','jokes only','sleep'),
+B('Can AI always be right?','AI can make mistakes, so check important answers.','No, it can make mistakes','Yes, always','Only on Tuesdays','Never'),
+B('Is it safe to tell an AI chatbot your home address?','Keep private things private: address, phone, passwords.','No, keep private information private','Yes','Only if it asks nicely','Yes if you like it'),
+B('A <b>prompt</b> is ___.','A prompt is the instruction you type to tell AI what you want.','what you type to tell AI what you want','the AI\'s brain','a bug','a password'),
+B('Which one uses AI?','Voice assistants use AI to understand speech.','A voice assistant that understands speech','A light switch','A pencil','A ruler'),
+B('AI gives an answer you are not sure about. What should you do?','Check with a book, teacher or parent.','Check with a book, teacher or parent','Believe it','Ignore everything','Copy it'),
+B('Who builds AI?','People design, train and test AI.','People','Aliens','Nobody, it appeared','Magic'),
+B('Should you let AI do your homework so you do not have to learn?','AI is best used as a helper that explains, not a shortcut.','No, use it to help you understand','Yes','Only maths','Always'),
+B('Does AI have feelings like you do?','AI can say words about feelings but it does not feel them.','No','Yes','Sometimes','Only when it says sorry'),
+B('A robot vacuum can find its way around the room. This is like AI because it ___.','It uses sensors and makes choices about where to go.','makes choices from what it senses','is alive','has feelings','never gets stuck')
+],
+B:[
+B('What is <b>training data</b>?','It is the examples used to teach an AI system to find patterns.','Examples used to teach an AI','The AI\'s password','A kind of screen','A type of battery'),
+B('<b>Bias</b> in AI can happen when its training data ___.','If the data leaves out or misrepresents some groups, the AI can treat them unfairly.','leaves out or misrepresents some groups','is too big','is free','is blue'),
+B('An AI chatbot states something false with confidence. This is called a ___.','"Hallucination" is when AI makes up something that sounds true.','hallucination','bug fix','firewall','download'),
+B('What gives the best answer from an AI?','Clear details and context help the AI understand what you need.','A clear prompt with details and context','One word only','Typing in capitals','Many questions with no detail'),
+B('Which should you NOT type into a public chatbot?','Never share private details like full name, address or school.','Your full name, address and school','A maths question','A joke','Your favourite colour'),
+B('Machine learning finds ___ in data.','It finds patterns and uses them to make predictions.','patterns','passwords','viruses','only colours'),
+B('A very realistic fake image or video made by AI is often called a ___.','A deepfake looks real but is made by AI.','deepfake','screenshot','hologram','watermark'),
+B('Why check AI answers with a reliable source?','AI can be wrong or out of date.','Because AI can be wrong or out of date','Because AI is slow','Because it is illegal','Because it never changes'),
+B('Which is a good way to use AI as a helper?','Let it summarise or explain, then you check and think for yourself.','Summarise long text, then check it yourself','Choose your friends','Replace sleep','Make decisions for you'),
+B('A neural network is loosely inspired by ___.','It is built from connected "neurons", loosely like the brain.','the brain\'s connected neurons','a spider web','a calculator','a book'),
+B('Copying an AI\'s essay and saying it is your own work is ___.','Passing off someone else\'s work as yours is plagiarism.','cheating (plagiarism)','clever','always allowed','coding'),
+B('What is an <b>algorithm</b>?','An algorithm is a step-by-step method. AI uses very large ones.','A set of step-by-step instructions','A computer virus','A kind of robot','A type of data')
+]};
+
+const TIPS={
+money:[
+ 'A <b>need</b> keeps you safe and healthy (food, water, school). A <b>want</b> is nice to have (toys, sweets). Smart spenders cover needs first.',
+ 'Try <b>Save, Spend, Share</b>. When you get money, split it: some to save, some to spend, some to give.',
+ '<b>Profit</b> = what you sell for − what it cost you. A lemonade stand that spends 2,000 kip and earns 5,000 kip makes 3,000 kip profit.',
+ '<b>Interest</b> is a reward for keeping money in a bank. The bank uses your money and pays you a little extra.',
+ '<b>Supply and demand:</b> when lots of people want something and there is little of it, prices go up. When there is lots and few want it, prices go down.',
+ '<b>Trade</b> means swapping goods or services. Countries trade too, selling what they have and buying what they do not make.',
+ '<b>Compound interest:</b> interest earns interest. Start early and small savings can grow a lot over many years.',
+ '<b>Risk and reward:</b> investments that can earn more can also lose more. Spreading money across different things lowers the risk.'
+],
+code:[
+ 'A <b>sequence</b> is steps in order. Computers do exactly what the steps say, so the order matters.',
+ 'A <b>loop</b> repeats steps. Instead of writing "clap" 10 times, write "repeat 10 times: clap".',
+ 'An <b>if</b> checks a condition. "If it is raining, take an umbrella." If not, skip it.',
+ 'A <b>variable</b> is a named box that holds a value, like <code>score = 0</code>. You can change it later.',
+ '<b>Debugging</b> is finding and fixing mistakes. Even expert coders spend lots of time doing it.',
+ 'A <b>function</b> is a named block of steps you can use again and again.',
+ 'A <b>list</b> holds many items in order, like a shopping list. The first item is counted as 0 in many languages.',
+ 'An <b>algorithm</b> is a step-by-step way to solve a problem, like a recipe.'
+],
+ai:[
+ '<b>AI</b> is software that learns patterns from lots of examples, called <b>data</b>.',
+ 'AI can be <b>wrong</b>. It can sound sure even when it is not. Always check important answers.',
+ 'A <b>prompt</b> is what you type to an AI. Clear details give better answers.',
+ 'Keep <b>private information</b> private: your address, phone number and passwords should never go into an AI chat.',
+ 'AI can show <b>bias</b> if its training data leaves some people out. People need to check it for fairness.',
+ 'AI is a <b>helper, not a shortcut</b>. Use it to understand things, then do your own thinking.',
+ '<b>Machine learning</b> means a computer finds patterns in data instead of being given every rule by hand.',
+ 'AI can make <b>fake images and videos</b> (deepfakes). Ask who made it and where it came from before you believe it.'
+]};
+const MODS={money:{name:'Money & trade',icon:'💰',bank:MONEY},code:{name:'Coding',icon:'💻',bank:CODE},ai:{name:'AI explorer',icon:'🤖',bank:AI}};
+function exploreMod(){
+  const d=new Date().getDay();
+  if(d===0){const wk=Math.floor(Date.now()/6048e5);return ['money','code','ai'][wk%3]}
+  return [null,'money','code','ai','money','code','ai'][d];
+}
+function bankQ(mod,k){
+  const list=MODS[mod].bank[tierOf(k)];
+  const it=pick(list);
+  return {kind:mod,topic:mod,text:it.q,answer:it.o[0],options:shuffle(it.o),expl:it.e,cls:''};
+}
+function engQ(k){
+  const it=pick(ENG[tierOf(k)]);
+  return {kind:'english',topic:'english',text:it.q,answer:it.o[0],options:shuffle(it.o),expl:it.e,cls:''};
+}
+
+// ================= daily plan =================
+const BL={
+ math:{n:8,name:'Maths',icon:'➕',min:10},
+ english:{n:5,name:'English',icon:'📖',min:5},
+ zh:{n:5,name:'Chinese 中文',icon:'🇨🇳',min:5},
+ explore:{n:6,name:'Explorer',icon:'🚀',min:10}
+};
+const ORDER=['math','english','zh','explore'];
+function ensure(k){
+  const d=today();
+  k.topics=k.topics||{};k.badges=k.badges||[];k.stats=k.stats||{};k.hist=k.hist||{};
+  if(!k.today||k.today.day!==d)k.today={day:d,pts:0};
+  if(!k.plan||k.plan.day!==d)k.plan={day:d,blocks:{},sec:0,allBonus:false};
+}
+function doneCount(k){return ORDER.filter(b=>k.plan.blocks[b]).length}
+
+// ================= UI =================
+let cur=null,quiz=null;
+const PTS=10;
+function render(h){$('app').innerHTML=h;window.scrollTo(0,0);ensureUI()}
+
+// ================= cartoon layer =================
+const PETS={
+ fox:{name:'Kiko',c:'#ff8a3d',c2:'#fff1dc',inner:'#ffd3a8'},
+ panda:{name:'Bao',c:'#ffffff',c2:'#ffffff',inner:'#2b2d42'},
+ bunny:{name:'Mimi',c:'#fdf2f8',c2:'#ffffff',inner:'#ffb3c7'},
+ dino:{name:'Rex',c:'#4ade80',c2:'#d9ffd9',inner:'#16a34a'}
+};
+function lvlOf(t){let L=1;while(t>=20*L*L)L++;return L}
+function lvlPct(t){const L=lvlOf(t),a=20*(L-1)*(L-1),b=20*L*L;return Math.round((t-a)/(b-a)*100)}
+function mascot(type,mood,size,total){
+  const p=PETS[type]||PETS.fox;total=total||0;
+  let ears='';
+  if(type==='fox')ears=`<polygon points="22,46 32,6 56,32" fill="${p.c}"/><polygon points="98,46 88,6 64,32" fill="${p.c}"/><polygon points="30,38 34,18 46,32" fill="${p.inner}"/><polygon points="90,38 86,18 74,32" fill="${p.inner}"/>`;
+  else if(type==='panda')ears=`<circle cx="28" cy="34" r="15" fill="${p.inner}"/><circle cx="92" cy="34" r="15" fill="${p.inner}"/>`;
+  else if(type==='bunny')ears=`<ellipse cx="44" cy="20" rx="11" ry="28" fill="${p.c}" stroke="#0002" stroke-width="2"/><ellipse cx="76" cy="20" rx="11" ry="28" fill="${p.c}" stroke="#0002" stroke-width="2"/><ellipse cx="44" cy="22" rx="5" ry="20" fill="${p.inner}"/><ellipse cx="76" cy="22" rx="5" ry="20" fill="${p.inner}"/>`;
+  else ears=`<polygon points="40,32 48,14 56,30" fill="${p.inner}"/><polygon points="52,30 60,10 68,30" fill="${p.inner}"/><polygon points="64,30 72,14 80,32" fill="${p.inner}"/>`;
+  const up=mood==='cheer';
+  const arms=`<ellipse class="${up?'arm':''}" cx="28" cy="${up?82:104}" rx="9" ry="14" fill="${p.c}" stroke="#0002" stroke-width="2"/><ellipse class="${up?'arm':''}" cx="92" cy="${up?82:104}" rx="9" ry="14" fill="${p.c}" stroke="#0002" stroke-width="2"/>`;
+  const patch=type==='fox'?`<ellipse cx="60" cy="80" rx="27" ry="19" fill="${p.c2}"/>`:type==='panda'?`<ellipse cx="42" cy="62" rx="10" ry="12" fill="${p.inner}" transform="rotate(20 42 62)"/><ellipse cx="78" cy="62" rx="10" ry="12" fill="${p.inner}" transform="rotate(-20 78 62)"/>`:type==='dino'?`<ellipse cx="60" cy="82" rx="22" ry="14" fill="${p.c2}"/>`:'';
+  let mouth;
+  if(mood==='cheer')mouth=`<path d="M47 80 Q60 102 73 80 Z" fill="#8b1e3f" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><ellipse cx="60" cy="88" rx="6" ry="3.5" fill="#ff7a8a"/>`;
+  else if(mood==='oops')mouth=`<path d="M51 90 Q60 82 69 90" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
+  else mouth=`<path d="M49 82 Q60 94 71 82" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
+  const nose=type==='dino'?`<circle cx="55" cy="74" r="2" fill="#2b2d42"/><circle cx="65" cy="74" r="2" fill="#2b2d42"/>`:`<ellipse cx="60" cy="74" rx="5" ry="3.5" fill="${type==='bunny'?'#ff7a9c':'#2b2d42'}"/>`;
+  const brow=mood==='oops'?`<path d="M36 50 L50 54 M84 50 L70 54" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`:'';
+  const sweat=mood==='oops'?`<path d="M100 40 Q96 50 100 54 Q104 50 100 40Z" fill="#7dd3fc"/>`:'';
+  const scarf=total>=300?`<rect x="36" y="96" width="48" height="10" rx="5" fill="#ef476f"/><rect x="70" y="100" width="10" height="18" rx="4" fill="#ef476f"/>`:'';
+  let hat='';
+  if(total>=600)hat=`<polygon points="38,34 42,12 52,24 60,6 68,24 78,12 82,34" fill="#ffd23f" stroke="#c99700" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="14" r="3" fill="#ef476f"/>`;
+  else if(total>=100)hat=`<polygon points="60,0 44,34 76,34" fill="#ff6b35"/><circle cx="60" cy="2" r="5" fill="#ffd23f"/><path d="M50 22 L70 22" stroke="#fff" stroke-width="3"/>`;
+  return `<span class="mascot ${mood}" style="width:${size}px;height:${size*1.08}px"><svg viewBox="0 0 120 130" width="${size}" height="${size*1.08}" role="img" aria-label="${p.name}">
+  <ellipse cx="60" cy="112" rx="27" ry="19" fill="${p.c}" stroke="#0002" stroke-width="2"/><ellipse cx="60" cy="114" rx="16" ry="12" fill="${p.c2}"/>${arms}${ears}
+  <ellipse cx="60" cy="66" rx="41" ry="37" fill="${p.c}" stroke="#0002" stroke-width="2"/>${patch}
+  <circle cx="44" cy="62" r="8.5" fill="#fff" stroke="#0003" stroke-width="1.5"/><circle cx="76" cy="62" r="8.5" fill="#fff" stroke="#0003" stroke-width="1.5"/>
+  <circle cx="${mood==='oops'?46:45}" cy="${mood==='oops'?65:63}" r="5" fill="#2b2d42"/><circle cx="${mood==='oops'?74:75}" cy="${mood==='oops'?65:63}" r="5" fill="#2b2d42"/>
+  <circle cx="43" cy="60" r="2" fill="#fff"/><circle cx="73" cy="60" r="2" fill="#fff"/>
+  <circle cx="30" cy="78" r="6" fill="#ff8fa3" opacity=".55"/><circle cx="90" cy="78" r="6" fill="#ff8fa3" opacity=".55"/>
+  ${brow}${nose}${mouth}${scarf}${hat}${sweat}</svg></span>`;
+}
+const SAY={
+ hi:['Ready to learn?','Let\'s go, star!','I missed you!','Today we get smarter!'],
+ q:['You can do it!','Take your time.','Think, then tap!','I believe in you!'],
+ ok:['Yes! Great job!','Wow, super!','You rock!','Amazing!'],
+ bad:['Good try! Learn it and we win next time.','Mistakes help us grow!','Almost! Read the tip.'],
+ win:['Fantastic work today!','You are a star!','So proud of you!'],
+ meh:['Nice try! Let\'s play again.','Practice makes us stronger!']
+};
+const sayPick=k=>a=>a[Math.floor(Math.random()*a.length)];
+function buddy(k,mood,line,size){
+  return `<div class="buddy">${mascot(k.pet,mood,size||84,k.total||0)}<div class="bubble">${line}</div></div>`;
+}
+// sound (WebAudio, no files)
+let AC=null;
+function tone(f,t0,d,type,v){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(v||0.18,AC.currentTime+t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);
+  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05);}catch(e){}}
+function sfx(kind){
+  if(S.mute)return;
+  if(kind==='ok'){tone(660,0,.12);tone(880,.1,.18)}
+  else if(kind==='bad'){tone(260,0,.22,'sine',.12)}
+  else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.22))}
+  else if(kind==='tap'){tone(520,0,.06,'sine',.08)}
+}
+function confetti(n){
+  try{const cols=['#ef476f','#ffd23f','#06d6a0','#3b82f6','#a855f7','#ff9f1c'];
+  for(let i=0;i<(n||44);i++){const d=document.createElement('div');d.className='conf';
+   d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];
+   d.style.animationDelay=Math.random()*0.6+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';
+   document.body.appendChild(d);setTimeout(()=>{try{d.remove()}catch(e){}},3800);}}catch(e){}
+}
+function ensureUI(){
+  try{
+   if(!document.getElementById('snd')){const b=document.createElement('button');b.id='snd';b.className='sound';b.onclick=()=>{S.mute=!S.mute;save();b.textContent=S.mute?'🔇':'🔊';sfx('tap')};document.body.appendChild(b)}
+   document.getElementById('snd').textContent=S.mute?'🔇':'🔊';
+   if(!document.getElementById('cl1')){['cl1','cl2'].forEach((id,i)=>{const c=document.createElement('div');c.id=id;c.className='cloud';c.style.top=(70+i*90)+'px';c.style.animationDelay=(-i*18)+'s';document.body.appendChild(c)})}
+  }catch(e){}
+}
+function pickBuddy(id){
+  cur=id;const k=kidById(id);
+  render(`<h1>Pick your buddy!</h1><div class="card kid">Who will learn with you, ${k.name}?</div>
+  <div class="pick">${Object.keys(PETS).map(t=>`<div class="pickc" onclick="setPet('${id}','${t}')">${mascot(t,'happy',104,0)}<div>${PETS[t].name}</div></div>`).join('')}</div>
+  <div class="muted" style="text-align:center;margin-top:10px">Your buddy grows with you: a party hat at 100 points, a scarf at 300 and a crown at 600!</div>`);
+}
+function setPet(id,t){const k=kidById(id);k.pet=t;save();sfx('win');confetti(30);openKid(id)}
+
+function home(){
+  cur=null;quiz=null;
+  render(`<h1>⭐ Star Learners ⭐</h1><div class="card kid">Who is learning today?</div>
+  <div class="pick">${S.kids.map(k=>`<div class="pickc" onclick="sfx('tap');openKid('${k.id}')">${k.pet?mascot(k.pet,'happy',104,k.total||0):'<div style="font-size:70px;height:112px;line-height:112px">🐾</div>'}<div>${k.name}</div><div class="pts" style="display:inline-block;margin-top:6px">⭐ ${k.points}</div></div>`).join('')}</div>
+  <button class="btn grey" onclick="parentLogin()">🔒 Parent area</button>`);
+}
+function blockLabel(b){
+  if(b==='explore'){const m=MODS[exploreMod()];return `${m.icon} ${m.name}`}
+  return BL[b].icon+' '+BL[b].name;
+}
+function openKid(id){
+  cur=id;quiz=null;const k=kidById(id);ensure(k);save();
+  if(!k.pet)return pickBuddy(id);
+  const n=doneCount(k);
+  const mins=Math.min(30,Math.round(k.plan.sec/60));
+  const BADGEHTML=k.badges.map(b=>`<span title="${BADGES[b][1]}">${BADGES[b][0]}</span>`).join(' ');
+  render(`<div class="top"><button class="btn grey small" onclick="home()">← Back</button><div class="pts">⭐ ${k.points}</div></div>
+  ${buddy(k,n===4?'cheer':'happy',n===4?'All 4 done today! You are a star!':sayPick(k)(SAY.hi),96)}<div style="margin:0 4px 6px"><span class="lvl">Level ${lvlOf(k.total||0)}</span> <span class="muted">${PETS[k.pet].name} grows as you earn ⭐</span><div class="bar" style="height:12px;margin-top:4px"><div style="width:${lvlPct(k.total||0)}%;background:#a855f7"></div></div></div>
+  <div class="card"><b>Today's 30 minutes</b> <span class="muted">· ${n}/4 done · ⏱ ${mins} min · 🔥 ${k.streak}-day streak</span>
+  <div class="bar" style="margin:8px 0"><div style="width:${n/4*100}%"></div></div>
+  <div class="muted">Points today: ${k.today.pts}/${S.dailyCap}. Finish all 4 for a +30 ⭐ bonus!</div>
+  <div style="margin-top:8px;font-size:24px">${BADGEHTML||'<span class="muted">Win badges by practising!</span>'}</div></div>
+  ${ORDER.map(b=>`<div class="blk b-${b} ${k.plan.blocks[b]?'done':''}" onclick="${b==='explore'?`introExplore('${exploreMod()}',true)`:`startBlock('${b}',true)`}">
+   <div class="ic">${k.plan.blocks[b]?'✅':BL[b].icon}</div><div class="tt"><b>${blockLabel(b)}</b><div class="muted">${BL[b].n} questions · about ${BL[b].min} min</div></div><div>▶</div></div>`).join('')}
+  <button class="btn purple" onclick="practiceMenu()">🎯 Extra practice</button>
+  <button class="btn blue" onclick="shop()">🎁 Rewards shop</button>
+  <button class="btn grey small" onclick="pickBuddy('${k.id}')">🐾 Change buddy</button>`);
+}
+function practiceMenu(){
+  const k=kidById(cur);
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><h2>Extra practice</h2></div>
+  <div class="muted">Extra practice earns points but does not tick the daily list.</div>
+  <h3>Maths topics</h3>
+  ${topicsOf(k.level).map(([id,name])=>{const s=k.topics[id]||{ok:0,all:0};const pct=s.all?Math.round(s.ok/s.all*100):0;
+   return `<div class="card" onclick="startBlock('math',false,'${id}')" style="cursor:pointer"><b>${name}</b><div class="muted">${s.all?pct+'% right ('+s.ok+'/'+s.all+')':'Not tried yet'}</div><div class="bar"><div style="width:${pct}%"></div></div></div>`}).join('')}
+  <h3>Other subjects</h3>
+  <button class="btn" onclick="startBlock('english',false)">📖 English</button>
+  <button class="btn green" onclick="startBlock('zh',false)">🇨🇳 Chinese 中文</button>
+  <button class="btn blue" onclick="introExplore('money',false)">💰 Money & trade</button>
+  <button class="btn blue" onclick="introExplore('code',false)">💻 Coding</button>
+  <button class="btn blue" onclick="introExplore('ai',false)">🤖 AI explorer</button>`);
+}
+function introExplore(mod,planned){
+  const tips=TIPS[mod];const tip=tips[Math.floor(Date.now()/864e5)%tips.length];
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><h2>${MODS[mod].icon} ${MODS[mod].name}</h2></div>
+  <div class="card"><div class="muted">Today's idea</div><div class="tip" style="margin-top:8px">${tip}</div></div>
+  <button class="btn green" onclick="startBlock('explore',${planned},'${mod}')">Start the quiz</button>`);
+}
+function startBlock(block,planned,topic){
+  quiz={block,planned,topic,n:BL[block].n,i:0,right:0,earned:0,q:null,locked:false,missed:[],t0:Date.now()};
+  nextQ();
+}
+function genQ(k){
+  switch(quiz.block){
+    case 'math':return mathQ(k.level,quiz.topic||(Math.random()<0.4?weakTopic(k):undefined));
+    case 'english':return engQ(k);
+    case 'zh':return zhQ(k.level);
+    case 'explore':return bankQ(quiz.topic||exploreMod(),k);
+  }
+}
+function weakTopic(k){
+  const w=topicsOf(k.level).map(([id])=>{const s=k.topics[id]||{ok:0,all:0};return [id,s.all<4?0.6:s.ok/s.all]}).sort((a,b)=>a[1]-b[1]);
+  return w[0][0];
+}
+function nextQ(){
+  const k=kidById(cur);
+  if(quiz.i>=quiz.n)return finishBlock();
+  quiz.q=genQ(k);quiz.locked=false;
+  const q=quiz.q;
+  const small=q.kind!=='zh'&&q.text.length>40;
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">✖ Stop</button><div class="muted">${quiz.i+1}/${quiz.n}</div><div class="pts">+${quiz.earned}</div></div>
+  <div class="bar"><div style="width:${quiz.i/quiz.n*100}%"></div></div>
+  ${buddy(k,"happy",sayPick(k)(SAY.q),64)}
+  <div class="card"><div class="big" style="${small?'font-size:20px;text-align:left;margin:6px 0':''}">${q.text}</div>${q.speak?`<button class="btn grey small" onclick="speak(quiz.q.speak)">🔊 Hear it</button>`:''}</div>
+  <div id="opts">${q.options.map((o,idx)=>`<button class="btn blue opt ${q.cls}" id="o${idx}" onclick="answer(${idx})">${o}</button>`).join('')}</div><div id="fb"></div>`);
+  if(q.autoSpeak)setTimeout(()=>speak(q.speak),300);
+}
+function answer(idx){
+  if(quiz.locked)return;quiz.locked=true;
+  const k=kidById(cur),q=quiz.q,chosen=q.options[idx];
+  const good=chosen===q.answer;
+  const tp=q.topic;
+  k.topics[tp]=k.topics[tp]||{ok:0,all:0};k.topics[tp].all++;
+  const sub=q.kind;
+  k.stats[sub]=k.stats[sub]||{ok:0,all:0};k.stats[sub].all++;
+  if(good){
+    k.topics[tp].ok++;k.stats[sub].ok++;quiz.right++;
+    ensure(k);
+    const room=Math.max(0,S.dailyCap-k.today.pts);
+    const gain=Math.min(PTS,room);
+    k.points+=gain;k.total+=gain;k.today.pts+=gain;quiz.earned+=gain;
+    $('o'+idx).classList.add('ok');sfx('ok');if(quiz.right%3===0)confetti(18);
+    save();quiz.i++;setTimeout(nextQ,700);
+  }else{
+    $('o'+idx).classList.add('bad');sfx('bad');
+    q.options.forEach((o,i)=>{if(o===q.answer)$('o'+i).classList.add('ok')});
+    quiz.missed.push(q);
+    $('fb').innerHTML=`<div class="card" style="background:#fff3cd"><div style="display:flex;align-items:center;gap:8px">${mascot(k.pet,'oops',56,k.total||0)}<b>${sayPick(k)(SAY.bad)}</b></div><div style="margin:6px 0">${q.expl||''}</div><button class="btn" onclick="quiz.i++;nextQ()">Got it → Next</button></div>`;
+    save();
+  }
+}
+const BADGES={
+ first:['🎯','First round done'],perfect:['🏆','Perfect score'],s3:['🔥','3-day streak'],s7:['🌈','7-day streak'],
+ p500:['💎','500 points earned'],p2000:['👑','2,000 points earned'],allday:['🌟','All 4 done in a day'],
+ money:['💰','Money & trade explorer'],code:['💻','Coder'],ai:['🤖','AI explorer'],zh50:['🇨🇳','50 Chinese answers right'],en50:['📖','50 English answers right']
+};
+function award(k,id,list){if(!k.badges.includes(id)){k.badges.push(id);list.push(id)}}
+function finishBlock0(){
+  const k=kidById(cur);ensure(k);
+  const sec=Math.min(900,Math.round((Date.now()-quiz.t0)/1000));
+  const passed=quiz.right>=Math.ceil(quiz.n/2);
+  let bonus=0,newB=[],allNow=false;
+  if(quiz.planned&&passed&&!k.plan.blocks[quiz.block]){
+    k.plan.blocks[quiz.block]=true;k.plan.sec+=sec;bonus+=5;
+    if(doneCount(k)===4&&!k.plan.allBonus){k.plan.allBonus=true;bonus+=30;allNow=true;award(k,'allday',newB)}
+    if(doneCount(k)>=3&&k.lastDay!==today()){
+      k.streak=(k.lastDay===yesterday())?k.streak+1:1;k.lastDay=today();
+    }
+  }
+  k.points+=bonus;k.total+=bonus;
+  const h=k.hist[today()]=k.hist[today()]||{pts:0,blocks:0,sec:0};h.pts+=quiz.earned+bonus;h.sec=k.plan.sec;h.blocks=doneCount(k);
+  award(k,'first',newB);
+  if(quiz.right===quiz.n)award(k,'perfect',newB);
+  if(k.streak>=3)award(k,'s3',newB);
+  if(k.streak>=7)award(k,'s7',newB);
+  if(k.total>=500)award(k,'p500',newB);
+  if(k.total>=2000)award(k,'p2000',newB);
+  if(quiz.block==='explore'&&passed){const m=quiz.topic||exploreMod();award(k,m,newB)}
+  if(((k.topics.zh||{}).ok||0)>=50)award(k,'zh50',newB);
+  if(((k.topics.english||{}).ok||0)>=50)award(k,'en50',newB);
+  S.log.unshift({t:new Date().toISOString(),kid:k.name,text:`${BL[quiz.block].name}${quiz.topic?' ('+quiz.topic+')':''}: ${quiz.right}/${quiz.n}`,pts:quiz.earned+bonus});
+  S.log=S.log.slice(0,200);save();
+  const stars=quiz.right===quiz.n?'🏆':quiz.right>=quiz.n*0.8?'🌟':passed?'👍':'💪';
+  const nextB=ORDER.find(b=>!k.plan.blocks[b]);
+  const capNote=quiz.earned<quiz.right*PTS?'<div class="muted">Daily point limit reached.</div>':'';
+  render(`<div class="card"><div class="big">${stars}</div><h2 style="text-align:center">${quiz.right} / ${quiz.n} correct</h2>
+  <div class="kid">+${quiz.earned} ⭐ earned${bonus?`<br>+${bonus} ⭐ ${allNow?'bonus: all 4 done!':'for finishing'}`:''}</div>${capNote}
+  ${quiz.planned&&!passed?'<div class="muted" style="text-align:center;margin-top:8px">Get at least half right to tick it off. Try again!</div>':''}
+  ${newB.length?`<div class="kid" style="margin-top:10px">New badge!<br>${newB.map(b=>BADGES[b][0]+' '+BADGES[b][1]).join('<br>')}</div>`:''}</div>
+  ${quiz.missed.length?`<div class="card"><b>Review the ones you missed</b>${quiz.missed.map(q=>`<div class="muted" style="margin:6px 0">${q.text.replace(/<[^>]+>/g,' ')}<br><b>${q.expl||''}</b></div>`).join('')}</div>`:''}
+  ${quiz.planned&&passed&&nextB?`<button class="btn green" onclick="${nextB==='explore'?`introExplore('${exploreMod()}',true)`:`startBlock('${nextB}',true)`}">Next: ${blockLabel(nextB)} ▶</button>`:''}
+  <button class="btn" onclick="${quiz.block==='explore'?`startBlock('explore',${quiz.planned},'${quiz.topic||exploreMod()}')`:`startBlock('${quiz.block}',${quiz.planned}${quiz.topic?",'"+quiz.topic+"'":''})`}">Play again</button>
+  <button class="btn grey" onclick="openKid('${cur}')">Home</button>`);
+}
+
+function finishBlock(){
+  const k=kidById(cur);finishBlock0();
+  try{
+    const good=quiz.right>=Math.ceil(quiz.n/2);const all=doneCount(k)===4&&k.plan.allBonus;
+    const mood=good?'cheer':'oops';
+    const line=all?'ALL 4 done! You are a superstar!':quiz.right===quiz.n?'PERFECT! Wow!':good?sayPick(k)(SAY.win):sayPick(k)(SAY.meh);
+    $('app').insertAdjacentHTML('afterbegin',buddy(k,mood,line,110));
+    if(good){sfx('win');confetti(all||quiz.right===quiz.n?90:45)}else sfx('bad');
+  }catch(e){}
+}
+// ================= rewards =================
+function shop(){
+  const k=kidById(cur);
+  render(`<div class="top"><button class="btn grey small" onclick="openKid('${cur}')">← Back</button><div class="pts">⭐ ${k.points}</div></div>
+  <h2>🎁 Rewards</h2>
+  <div class="muted">${S.rate.points} points = ${S.rate.kip.toLocaleString()} kip</div>
+  ${S.rewards.map(r=>`<div class="card"><b>${r.name}</b><div class="muted">${r.cost} ⭐</div>
+   <button class="btn ${k.points>=r.cost?'green':'grey'}" ${k.points>=r.cost?`onclick="redeem(${r.id})"`:'disabled'}>${k.points>=r.cost?'Ask for this':'Need '+(r.cost-k.points)+' more'}</button></div>`).join('')}
+  <button class="btn blue" onclick="cashOut()">💵 Swap points for kip</button>`);
+}
+function redeem(id){
+  const k=kidById(cur),r=S.rewards.find(x=>x.id===id);
+  if(!r||k.points<r.cost)return;
+  if(!confirm(`Use ${r.cost} points for "${r.name}"?`))return;
+  k.points-=r.cost;
+  S.requests.unshift({id:Date.now(),t:new Date().toISOString(),kid:k.id,reward:r.name,cost:r.cost,done:false});
+  save();alert('Sent! Ask a parent to give it to you.');shop();
+}
+function cashOut(){
+  const k=kidById(cur);
+  const n=parseInt(prompt(`How many points to swap? (${S.rate.points} points = ${S.rate.kip.toLocaleString()} kip)`,S.rate.points));
+  if(!n||n<S.rate.points||n>k.points)return alert('Not enough points, or number too small.');
+  const blocks=Math.floor(n/S.rate.points),use=blocks*S.rate.points,kip=blocks*S.rate.kip;
+  if(!confirm(`Swap ${use} points for ${kip.toLocaleString()} kip?`))return;
+  k.points-=use;
+  S.requests.unshift({id:Date.now(),t:new Date().toISOString(),kid:k.id,reward:`Cash ${kip.toLocaleString()} kip`,cost:use,done:false});
+  save();alert('Sent! Ask a parent to pay you.');shop();
+}
+
+// ================= parent =================
+function parentLogin(){
+  const p=prompt('Parent PIN');
+  if(p===null)return;
+  if(p===S.pin)parent();else alert('Wrong PIN');
+}
+function weekRows(k){
+  const rows=[];
+  for(let i=0;i<7;i++){const d=new Date(Date.now()-i*864e5);const key=fmtD(d);const h=(k.hist||{})[key];
+    rows.push(`<tr><td>${key.slice(5)}</td><td>${h?Math.round(h.sec/60)+' min':'–'}</td><td>${h?h.blocks+'/4':'–'}</td><td>${h?'+'+h.pts:''}</td></tr>`)}
+  return rows.join('');
+}
+function parent(){
+  S.kids.forEach(ensure);
+  const pend=S.requests.filter(r=>!r.done);
+  const lab={math:'Maths',english:'English',zh:'Chinese',money:'Money',code:'Coding',ai:'AI'};
+  render(`<div class="top"><button class="btn grey small" onclick="home()">← Exit</button><h2>Parent area</h2></div>
+  <div class="card"><h3>Waiting to give (${pend.length})</h3>
+  ${pend.length?pend.map(r=>`<div style="margin:8px 0"><b>${kidById(r.kid).name}</b>: ${r.reward} <span class="muted">(${r.cost}⭐, ${r.t.slice(0,10)})</span>
+   <div class="row"><button class="btn green small" onclick="reqDone(${r.id})">Given ✔</button><button class="btn red small" onclick="reqRefund(${r.id})">Refund points</button></div></div>`).join(''):'<div class="muted">Nothing waiting.</div>'}</div>
+  ${S.kids.map(k=>{
+    const acc=['math','english','zh','money','code','ai'].map(t=>{const s=t==='math'?k.stats.math:(k.topics[t]);const x=s||{ok:0,all:0};return lab[t]+': '+(x.all?Math.round(x.ok/x.all*100)+'% ('+x.all+')':'–')}).join(' · ');
+    const weak=topicsOf(k.level).map(([id,n])=>{const s=k.topics[id];return s&&s.all>=4?[n,Math.round(s.ok/s.all*100)]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]).slice(0,3);
+    return `<div class="card"><h3>${k.name} <span class="muted">(Singapore level P${k.level})</span></h3>
+    ⭐ ${k.points} · total earned ${k.total} · streak ${k.streak} · badges ${k.badges.length}
+    <div class="muted" style="margin:6px 0">${acc}</div>
+    ${weak.length?`<div class="muted">Weakest maths topics: ${weak.map(w=>w[0]+' '+w[1]+'%').join(', ')}</div>`:''}
+    <table><tr><th>Day</th><th>Time</th><th>Done</th><th>Pts</th></tr>${weekRows(k)}</table>
+    <div class="row"><button class="btn blue small" onclick="editKid('${k.id}')">Edit</button><button class="btn grey small" onclick="adjust('${k.id}')">± points</button></div></div>`}).join('')}
+  <div class="card"><h3>Settings</h3>
+   <div class="muted">Exchange: ${S.rate.points} points = ${S.rate.kip.toLocaleString()} kip · Daily cap ${S.dailyCap} question points</div>
+   <button class="btn blue" onclick="setRate()">Change exchange rate & daily cap</button>
+   <button class="btn blue" onclick="editRewards()">Edit rewards list</button>
+   <button class="btn blue" onclick="setPin()">Change PIN</button></div>
+  <div class="card"><h3>Recent activity</h3><table>${S.log.slice(0,15).map(l=>`<tr><td>${l.t.slice(5,10)}</td><td>${l.kid}</td><td>${l.text}</td><td>+${l.pts}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table></div>
+  <button class="btn grey" onclick="backup()">Export backup</button>
+  <button class="btn grey" onclick="restore()">Restore backup</button>`);
+}
+function reqDone(id){const r=S.requests.find(x=>x.id===id);r.done=true;save();parent()}
+function reqRefund(id){const r=S.requests.find(x=>x.id===id);r.done=true;kidById(r.kid).points+=r.cost;save();parent()}
+function editKid(id){
+  const k=kidById(id);
+  const n=prompt('Name',k.name);if(n)k.name=n;
+  const g=parseInt(prompt('Singapore maths level for practice (1 to 4). 1=P1, 2=P2, 3=P3, 4=P4',k.level));if(g>=1&&g<=4)k.level=g;
+  save();parent();
+}
+function adjust(id){
+  const k=kidById(id);const n=parseInt(prompt('Add or remove points (use - to remove)','0'));
+  if(isNaN(n))return;k.points=Math.max(0,k.points+n);save();parent();
+}
+function setRate(){
+  const p=parseInt(prompt('Points per block',S.rate.points)),kp=parseInt(prompt('Kip per block',S.rate.kip)),c=parseInt(prompt('Daily question-point cap per child',S.dailyCap));
+  if(p>0)S.rate.points=p;if(kp>0)S.rate.kip=kp;if(c>0)S.dailyCap=c;save();parent();
+}
+function editRewards(){
+  const txt=prompt('One reward per line, as:  name | cost\n(removing a line deletes it)',S.rewards.map(r=>`${r.name} | ${r.cost}`).join('\n'));
+  if(txt===null)return;
+  const out=[];txt.split('\n').forEach((l,i)=>{const p=l.split('|');const c=parseInt(p[1]);if(p[0].trim()&&c>0)out.push({id:i+1,name:p[0].trim(),cost:c})});
+  S.rewards=out;save();parent();
+}
+function setPin(){const p=prompt('New PIN (4+ digits)');if(p&&p.length>=4){S.pin=p;save();alert('PIN changed')}}
+function backup(){prompt('Copy this text and keep it safe:',JSON.stringify(S))}
+function restore(){const t=prompt('Paste backup text');if(!t)return;try{S=JSON.parse(t);save();parent()}catch(e){alert('Not valid')}}
+
+home();
+</script>
+</body>
+</html>
